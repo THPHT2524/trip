@@ -66,11 +66,6 @@
   .check li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start}
   .check input{margin-top:5px;width:16px;height:16px;accent-color:var(--green)}
   .check .d{font-size:13px;color:var(--sub)}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .food{border:1px solid var(--line);border-radius:12px;padding:12px}
-  .food .n{font-weight:700}
-  .food .cn{color:var(--sub);font-size:13px}
-  .food .d{font-size:13.5px;margin-top:4px}
   ul.tips{margin:0;padding-left:18px} ul.tips li{margin:5px 0}
   .skip span{display:inline-block;background:var(--line);border-radius:8px;padding:3px 9px;margin:3px 4px 3px 0;font-size:13px;color:var(--sub);text-decoration:line-through}
   footer{color:var(--sub);font-size:12.5px;text-align:center;margin-top:24px}
@@ -79,8 +74,16 @@
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9999}
   #map{height:520px;border-radius:12px;border:1px solid var(--line);background:#1d2129}
   .mapbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-  .mapbar button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
-  .mapbar button.on{border-color:var(--yellow);color:var(--yellow)}
+  .mapbar button,.fbar button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+  .mapbar button.on,.fbar button.on{border-color:var(--yellow);color:var(--yellow)}
+  .fbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}
+  .fpanel[hidden]{display:none}
+  .fi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .fi .fh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px}
+  .fi .fh b{font-size:15.5px}
+  .fi .fw{font-size:13px;color:var(--sub);margin-top:3px}
+  .fi .d{font-size:13.5px;margin-top:6px}
+  .fi .src{opacity:.75}
   .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--sub);margin-top:10px}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
   .pin{width:26px;height:26px;border-radius:50%;color:#111;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.6)}
@@ -105,12 +108,12 @@
   .daylist ol{margin:4px 0 0;padding-left:18px}
   @media (max-width:640px){#map{height:420px}.daylist{grid-template-columns:1fr}}
   @media (max-width:640px){
-    .flight,.grid2{grid-template-columns:1fr}
+    .flight{grid-template-columns:1fr}
     .weather{grid-template-columns:1fr}
     .hero h1{font-size:23px}
   }
   @media print{
-    body{background:#fff;color:#111} section,.fcard,.w,.food{background:#fff;border-color:#ccc}
+    body{background:#fff;color:#111} section,.fcard,.w,.fi{background:#fff;border-color:#ccc}
     header.hero{background:#c2401f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     nav.toc{display:none}
   }
@@ -223,13 +226,14 @@
     <li class="hi"><span class="time">13:45</span><span class="what"><b>늦은 점심 — 하오요우라이 싼라펀</b> <span class="zh" title="눌러서 복사">好又来酸辣粉</span> <span class="zh" title="눌러서 복사">八一路好吃街</span><div class="d">해방비 옆 바이루 먹자골목. 시큼매운 당면 한 그릇이라 빨리 먹고 일어날 수 있어요. 저녁이 훠궈라 점심은 가볍게. 양이 모자라면 같은 골목의 추이구베이 <span class="zh">脆骨杯</span>(연골 튀김)</div></span></li>
     <li class="hi"><span class="time">14:30</span><span class="what"><b>대한민국 임시정부청사</b> <span class="zh" title="눌러서 복사">大韩民国临时政府旧址</span><span class="badge b-must">필수</span><div class="d">무료. 09:00~17:00, 16:30 입장 마감, 월요일 휴관 → 오늘만 가능. 공식 안내상 사전예약 없음, 여권 지참</div></span></li>
     <li class="hi"><span class="time">15:30</span><span class="what"><b>산성보도</b> <span class="zh" title="눌러서 복사">山城步道</span> <span class="zh" title="눌러서 복사">领事巷</span><div class="d">택시를 领事巷에 세우고 내리막으로 걷기</div></span></li>
-    <li><span class="time">16:00</span><span class="what"><b>십팔제</b> <span class="zh" title="눌러서 복사">十八梯</span><div class="d">등등면(邓凳面) 충칭소면은 점심을 먹고 왔으니 맛만 보기</div></span></li>
+    <li><span class="time">16:00</span><span class="what"><b>십팔제</b> <span class="zh" title="눌러서 복사">十八梯</span><div class="d">등등면(邓凳面) 충칭소면은 점심을 먹고 왔으니 맛만 보기. 바로 옆 귀신만두 <span class="zh">鬼包子</span>는 줄이 짧으면 하나만 — 갓 나온 건 육즙이 좋다는 평과 느끼하다는 평이 갈려요</div></span></li>
     <li><span class="time">16:40</span><span class="what"><b>해방비 거리</b> <span class="zh" title="눌러서 복사">解放碑</span><div class="d">요거트카우 찹쌀요거트, 차안열색 밀크티</div></span></li>
     <li class="hi"><span class="time">17:10</span><span class="what"><b>이른 저녁 훠궈</b> <span class="zh" title="눌러서 복사">珮姐老火锅(洪崖洞店)</span><div class="d">페이제(珮姐) 홍야동점(沧白路, 숙소·천시문대교 바로 옆) 추천. 늦으면 줄이 길어요. 맵기 약하면 원앙궈(반반)</div></span></li>
     <li class="night"><span class="time">18:00</span><span class="what"><b>천시문대교 자리 잡기</b> <span class="zh" title="눌러서 복사">千厮门大桥</span><div class="d">강 건너 강북 쪽에서 올라가기 (다리 남쪽 끝 공사 중)</div></span></li>
     <li class="night"><span class="time">18:30</span><span class="what"><b>홍야동 점등</b> <span class="zh" title="눌러서 복사">洪崖洞</span><span class="badge b-must">필수</span><div class="d">겨울 점등 18:00~18:30. 안에는 들어가지 말고 밖에서 감상 (주말 내부 입장은 실명예약 필요)</div></span></li>
     <li class="night"><span class="time">19:30</span><span class="what"><b>양강 야경 유람선</b> <span class="zh" title="눌러서 복사">洪崖洞码头</span> <span class="zh" title="눌러서 복사">两江游</span><span class="badge b-must">필수</span><span class="badge b-book">예약</span><div class="d">홍야동 부두, 약 45분. 19:30~22:00 사이 차면 출발. 주말 매진 가능</div></span></li>
     <li class="night"><span class="time">21:00</span><span class="what"><b>조천문·래플스 쪽 드론쇼</b> <span class="zh" title="눌러서 복사">朝天门广场</span><span class="badge b-opt">열리면</span><div class="d">주말에 열리는 경우가 있지만 취소도 잦음</div></span></li>
+    <li class="night"><span class="time">21:30</span><span class="what"><b>야식 — 카오스 양꼬치</b> <span class="zh" title="눌러서 복사">烤事(解放碑店)</span><span class="badge b-opt">배 여유 있으면</span><div class="d">해방비 루쭈먀오, 숙소에서 1.5km(택시 5분). 18:00~02:00이라 늦어도 괜찮아요. 양꼬치 개당 5위안에 냄새가 없다는 평, 1인 50~70위안. <b>골목 안이라 찾기 어렵고 실내 자리가 2~4개뿐</b>이에요. 주문서를 중국어로 써야 하니 메뉴 한자를 미리 캡처해 가세요</div></span></li>
   </ul>
 </section>
 
@@ -238,13 +242,13 @@
   <div class="alert">🚡 <b>장강삭도는 12/7(월)~12/21 연간 정비로 운행 중단.</b> 이번 여행에서 탈 수 있는 날은 오늘뿐이에요. 토요일 밤 위챗 "长江索道" 공지를 한 번 확인하세요.</div>
   <ul class="tl">
     <li class="hi"><span class="time">08:00</span><span class="what"><b>리쯔바역</b> <span class="zh" title="눌러서 복사">李子坝站</span><span class="badge b-must">필수</span><div class="d">열차가 아파트를 관통. 1번 출구 앞 무료 관경대. 안개 속이어도 가까이서 보는 곳이라 OK. 호객 사진사는 거절</div></span></li>
-    <li><span class="time">08:45</span><span class="what"><b>샤오몐 아침</b> <span class="zh" title="눌러서 복사">重庆小面</span></span></li>
-    <li class="hi"><span class="time">10:00</span><span class="what"><b>TESTBED2 (어링얼창)</b> <span class="zh" title="눌러서 복사">鹅岭二厂</span><div class="d">옛 지폐 인쇄공장을 개조한 문화공간. 무료, 1~2시간. 안개가 걷히는 11시 이후 옥상 뷰가 좋아요. 리쯔바에서 디디로 잠깐</div></span></li>
-    <li><span class="time">12:00</span><span class="what"><b>점심 + 선택</b><span class="badge b-opt">택1</span><div class="d">① 츠치커우 고진 <span class="zh">磁器口</span> (택시 약 25분, 기념품 가장 쌈) ② 숙소 근처 카페에서 휴식</div></span></li>
+    <li class="hi"><span class="time">09:30</span><span class="what"><b>딤섬 브런치 — 점도덕 다핑점</b> <span class="zh" title="눌러서 복사">点都德(龙湖时代店)</span><div class="d">다핑 시대천가 A관. 09:30 개장으로 충칭 매장 중 가장 이르고, 리쯔바와 어링얼창 사이라 동선이 맞아요. 1인 약 90위안(차값 7~8위안 별도). 红米肠 · 虾饺 · 烧卖 · 叉烧包. 가볍게 먹고 싶으면 샤오몐 <span class="zh">重庆小面</span></div></span></li>
+    <li class="hi"><span class="time">11:00</span><span class="what"><b>TESTBED2 (어링얼창)</b> <span class="zh" title="눌러서 복사">鹅岭二厂</span><div class="d">옛 지폐 인쇄공장을 개조한 문화공간. 무료, 1~2시간. <b>안개가 걷히는 11시 이후</b> 옥상 뷰가 좋아서 브런치 다음으로 옮겼어요. 다핑에서 디디로 잠깐</div></span></li>
+    <li><span class="time">13:00</span><span class="what"><b>선택</b><span class="badge b-opt">택1</span><div class="d">① 츠치커우 고진 <span class="zh">磁器口</span> (택시 약 25분, 기념품 가장 쌈) ② 숙소 근처 카페에서 휴식. 브런치를 든든히 먹었으면 점심은 건너뛰어도 돼요</div></span></li>
     <li class="hi"><span class="time">15:00</span><span class="what"><b>백상거</b> <span class="zh" title="눌러서 복사">白象居</span> <span class="zh" title="눌러서 복사">山什集</span><div class="d">엘리베이터 없는 24층 아파트, 케이블카 포토스팟. 산스지(山什集) 카페</div></span></li>
     <li class="hi"><span class="time">16:30</span><span class="what"><b>장강삭도 북쪽 → 남쪽 편도</b> <span class="zh" title="눌러서 복사">长江索道(新华路站)</span><span class="badge b-must">필수</span><span class="badge b-book">예약</span><div class="d">겨울 08:00~21:00. 해 질 녘(17:54) 강 위를 건너는 타이밍. 편도만 구매. <b>현장 대기 40분 넘으면 포기</b>하고 디디나 지하철 6호선(상신제역)으로 하호리 이동</div></span></li>
     <li><span class="time">17:30</span><span class="what"><b>하호리 · 용문호 거리</b> <span class="zh" title="눌러서 복사">下浩里</span> <span class="zh" title="눌러서 복사">龙门浩老街</span><div class="d">케이블카 남쪽 정류장에서 바로 연결</div></span></li>
-    <li class="night"><span class="time">18:30</span><span class="what"><b>남산 일과수 야경 + 저녁</b> <span class="zh" title="눌러서 복사">南山一棵树观景台</span> <span class="zh" title="눌러서 복사">枇杷园火锅</span> <span class="zh" title="눌러서 복사">烤匠麻辣烤鱼</span><span class="badge b-must">필수</span><div class="d">이날 저녁 시야 10km로 최적. 남산 훠궈(비파원 枇杷园) 또는 카오위(烤匠)</div></span></li>
+    <li class="night"><span class="time">18:30</span><span class="what"><b>남산 일과수 야경 + 저녁</b> <span class="zh" title="눌러서 복사">南山一棵树观景台</span> <span class="zh" title="눌러서 복사">枇杷园火锅</span><span class="badge b-must">필수</span><div class="d">이날 저녁 시야 10km로 최적. 저녁은 남산 훠궈 비파원(枇杷园). <b>카오지앙은 남산 지점이 확인되지 않아요</b> — 카오위를 먹으려면 해방비로 돌아와 타임스퀘어 6층 <span class="zh">烤匠麻辣烤鱼(时代广场店)</span>(20시 이후엔 웨이팅 없음)</div></span></li>
   </ul>
 </section>
 
@@ -252,11 +256,11 @@
   <div class="day-head"><h2>DAY 3 · 12/7 (월) 오전만 쓰고 귀국</h2><span class="wx">☁️ 12~17℃</span></div>
   <div class="note">월요일은 <b>임시정부청사 휴관</b>, <b>장강삭도 운행 중단</b>. 둘 다 주말에 배치해 뒀어요.</div>
   <ul class="tl">
-    <li><span class="time">08:00</span><span class="what"><b>체크아웃, 짐 맡기기 → 샤오몐</b></span></li>
+    <li><span class="time">08:00</span><span class="what"><b>체크아웃, 짐 맡기기 → 샤오몐</b><div class="d">빵이면 바오스푸 <span class="zh">鲍师傅糕点(临江门店)</span>, 완탕이면 라오마차오서우 <span class="zh">老麻抄手(解放碑总店)</span> (07:00~24:00). 둘 다 숙소에서 걸어갈 거리</div></span></li>
     <li class="move"><span class="time">09:10</span><span class="what"><b>The Ring 으로 출발</b><div class="d">디디 약 30분(10km). 지하철이면 1·2호선 → 5호선 환승, 重光역 하차 후 바로 연결</div></span></li>
     <li class="hi"><span class="time">10:00</span><span class="what"><b>The Ring 광환구물공원</b> <span class="zh" title="눌러서 복사">光环购物公园</span> <span class="zh" title="눌러서 복사">渝北区湖彩路118号</span><span class="badge b-must">필수</span><div class="d">유리 지붕 아래 42m 높이 실내 식물원(무광삼림 <span class="zh">沐光森林</span>). 열대 식물 300여 종과 20m 폭포가 B1~5층을 관통해요. 무료, 1시간~1시간 반. 지하철 5호선 <span class="zh">重光站</span> 직결</div></span></li>
-    <li class="move"><span class="time">11:30</span><span class="what"><b>시내로 복귀</b><div class="d">대안으로 쓰촨미술학원 낙서거리 <span class="zh">黄桷坪涂鸦街</span> (무료, 1시간) 또는 래플스 전망대 <span class="zh">来福士探索港</span> (120~198위안)</div></span></li>
-    <li><span class="time">12:00</span><span class="what"><b>마지막 식사</b> <span class="zh" title="눌러서 복사">杨记隆府</span> <span class="zh" title="눌러서 복사">烤匠麻辣烤鱼</span><div class="d">라즈지(양지롱푸 杨记隆府) 또는 카오위(카오지앙 烤匠)</div></span></li>
+    <li class="hi"><span class="time">11:30</span><span class="what"><b>마지막 식사 — The Ring 4층에서</b> <span class="zh" title="눌러서 복사">绿茶餐厅(光环广场店)</span> <span class="zh" title="눌러서 복사">点都德(光环店)</span><span class="badge b-opt">택1</span><div class="d">녹차식당(안 매운 저장 요리, 1인 약 60위안)과 점도덕(딤섬, 약 90위안)이 같은 층에 있어요. 여기서 먹으면 먹으러 따로 이동할 일이 없어 시간이 남아요.<br>충칭 요리로 마무리하고 싶으면 시내로 돌아와 라즈지(양지롱푸 <span class="zh">杨记隆府</span>, 60~70위안 · 芽菜炒饭이 '인생 볶음밥'이라는 후기)나 카오위(카오지앙 <span class="zh">烤匠麻辣烤鱼(时代广场店)</span>, 숙소에서 걸어서 12분). 따종디엔핑 쿠폰을 미리 사면 10~40% 싸요</div></span></li>
+    <li class="move"><span class="time">12:40</span><span class="what"><b>시내로 복귀</b><div class="d">가는 곳 대안: 쓰촨미술학원 낙서거리 <span class="zh">黄桷坪涂鸦街</span> (무료, 1시간) 또는 래플스 전망대 <span class="zh">来福士探索港</span> (120~198위안)</div></span></li>
     <li class="move"><span class="time">13:30</span><span class="what"><b>숙소에서 짐 찾기</b> <span class="zh" title="눌러서 복사">假日江景酒店(解放碑洪崖洞店)</span></span></li>
     <li class="move"><span class="time">14:15</span><span class="what"><b>공항으로 출발</b> <span class="zh" title="눌러서 복사">重庆江北国际机场 T3</span><div class="d">디디 약 40분. 15:15까지 공항 도착 (국내선 → 칭다오에서 국제선 환승)</div></span></li>
     <li class="move"><span class="time">17:15</span><span class="what"><b>충칭 출발 → 칭다오 환승 → 23:35 인천</b></span></li>
@@ -277,32 +281,171 @@
 </section>
 
 <section id="food">
-  <h2>🌶 꼭 먹을 것</h2>
-  <div class="grid2">
-    <div class="food"><div class="n">훠궈</div><div class="cn">珮姐 · 朱光玉 · 王缸钵 · 枇杷园</div><div class="d">페이제는 이른 저녁에. 中辣(중간)와 重辣(아주 매움) 발음 주의. 1위안짜리 라오잉차가 매운맛 잡아줌</div></div>
-    <div class="food"><div class="n">충칭소면</div><div class="cn">十八梯邓凳面</div><div class="d">현지인 아침 메뉴. 맵기 조절 가능</div></div>
-    <div class="food"><div class="n">카오위 (구운 생선)</div><div class="cn">烤匠麻辣烤鱼 (래플스점 등)</div><div class="d">"충칭에서 먹은 것 중 최고"라는 평. 덜 매운 대안</div></div>
-    <div class="food"><div class="n">라즈지 (매운 닭튀김)</div><div class="cn">杨记隆府</div><div class="d">따종디엔핑 쿠폰으로 반값에 먹었다는 후기</div></div>
-    <div class="food"><div class="n">찹쌀요거트</div><div class="cn">一只酸奶牛</div><div class="d">유튜브 브이로그 단골. 아보카도+흑미 조합</div></div>
-    <div class="food"><div class="n">밀크티</div><div class="cn">茶颜悦色 (유란라떼)</div><div class="d">크림은 호불호</div></div>
+  <h2>🌶 먹을 것 <span class="tag">종류별로 골라 보세요</span></h2>
+  <div class="note">노란 중문명을 누르면 복사돼요. 주황 배지가 달린 곳은 위 일정표에 들어가 있어요. <b>@bobu_log</b> 는 6박7일 다녀온 사람이 적어 둔 곳이에요.</div>
+  <div class="fbar">
+    <button type="button" data-food="hotpot" class="on" aria-pressed="true">훠궈</button>
+    <button type="button" data-food="fish" aria-pressed="false">카오위</button>
+    <button type="button" data-food="spicy" aria-pressed="false">라즈지</button>
+    <button type="button" data-food="skewer" aria-pressed="false">꼬치 · 야식</button>
+    <button type="button" data-food="dimsum" aria-pressed="false">딤섬</button>
+    <button type="button" data-food="mild" aria-pressed="false">안 매운 것</button>
+    <button type="button" data-food="noodle" aria-pressed="false">면 · 분식</button>
+    <button type="button" data-food="dessert" aria-pressed="false">디저트</button>
   </div>
-  <h3>6박7일 다녀온 사람의 목록</h3>
-  <div class="note">인스타 <b>@bobu_log</b> 가 적어 둔 것. 이름을 누르면 중문명이 복사돼요. 위 카드와 겹치는 건 그렇다고 적어 뒀어요.</div>
-  <ul class="tips">
-    <li>녹차식당 <span class="zh" title="눌러서 복사">绿茶餐厅</span> — 마라에 질렸을 때. 저장 요리 체인</li>
-    <li>카오쓰 <span class="zh" title="눌러서 복사">烤事</span> — 꼬치구이</li>
-    <li>황유밍 바베큐 <span class="zh" title="눌러서 복사">黄玉明烤肉</span> — 고기구이</li>
-    <li>라오간지아 <span class="zh" title="눌러서 복사">老甘家江湖菜小龙虾</span> — 민물가재(샤오룽샤)와 장후차이</li>
-    <li>주사형 훠궈 <span class="zh" title="눌러서 복사">周师兄大刀腰片火锅</span> — 대왕 허리살(야오피엔)로 유명한 훠궈</li>
-    <li>점도덕 <span class="zh" title="눌러서 복사">点都德</span> — 광둥식 딤섬. 아침으로</li>
-    <li>하오요우라이 싼라펀 <span class="zh" title="눌러서 복사">好又来</span> — 해방비 근처 산라펀(시큼매운 당면). <b>토요일 점심에 넣었어요</b></li>
-    <li>추이구베이 <span class="zh" title="눌러서 복사">脆骨杯</span> — 연골 튀김</li>
-    <li>카오지앙 <span class="zh" title="눌러서 복사">烤匠麻辣烤鱼</span> · 양지롱푸 <span class="zh" title="눌러서 복사">杨记隆府</span> · 십팔제 등걸면 <span class="zh" title="눌러서 복사">十八梯邓凳面</span> — 위 카드에 이미 있어요</li>
-    <li>귀신만두 <span class="zh" title="눌러서 복사">鬼包子</span> — 아래 '빼도 되는 것' 에 올라 있어요</li>
-  </ul>
-
+  <div class="fpanel" data-food="hotpot">
+    <article class="fi">
+      <div class="fh"><b>페이제</b> <span class="zh" title="눌러서 복사">珮姐老火锅(洪崖洞店)</span><span class="badge b-must">토 17:10</span></div>
+      <div class="fw">창바이루 · 숙소와 천시문대교 바로 옆</div>
+      <div class="d">늦게 가면 줄이 길어요. 맵기가 약하면 원앙궈(반반)로.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>비파원</b> <span class="zh" title="눌러서 복사">枇杷园火锅</span><span class="badge b-must">일 18:30</span></div>
+      <div class="fw">남산</div>
+      <div class="d">산 위에서 야경을 보며 먹는 훠궈. 일과수 전망대와 묶여 있어요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>주사형</b> <span class="zh" title="눌러서 복사">周师兄大刀腰片火锅</span><span class="badge b-opt">대안</span></div>
+      <div class="fw"><span class="src">@bobu_log</span></div>
+      <div class="d">크게 썬 돼지 콩팥(다다오야오피엔)으로 이름난 집.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>주광위</b> <span class="zh" title="눌러서 복사">朱光玉火锅馆</span><span class="badge b-opt">대안</span></div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>왕강보</b> <span class="zh" title="눌러서 복사">王缸钵</span><span class="badge b-opt">대안</span></div>
+    </article>
+    <div class="note">주문할 때 <b>中辣</b>(중간 맵기)와 <b>重辣</b>(아주 매움)는 발음이 비슷해요. 1위안짜리 라오잉차 <span class="zh">老荫茶</span>가 매운맛을 잡아줘요.</div>
+  </div>
+  <div class="fpanel" data-food="fish" hidden>
+    <article class="fi">
+      <div class="fh"><b>카오지앙 해방비점</b> <span class="zh" title="눌러서 복사">烤匠麻辣烤鱼(时代广场店)</span><span class="badge b-book">일 저녁 · 월 점심 후보</span></div>
+      <div class="fw">해방비 시계탑 앞 타임스퀘어 6층 · 숙소에서 0.9km, 걸어서 12분 · 2인 150~190위안</div>
+      <div class="d">안 맵게 먹으려면 마늘맛(蒜香烤鱼). 기본 마라맛도 생각보다 안 맵다는 평이 많아요. 한국어 하는 직원이 있고 QR로 주문해요. 18~20시에는 웨이팅, 20시 이후엔 바로 들어갔다는 후기.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>카오지앙 래플스점</b> <span class="zh" title="눌러서 복사">烤匠麻辣烤鱼(重庆来福士店)</span><span class="badge b-opt">래플스에 간다면</span></div>
+      <div class="fw">래플스시티 3층 · 약 1.2km · 2인 세트 188위안, 점심 세트 109위안</div>
+      <div class="d">직원이 한국어 번역 설정까지 해줬다는 후기. 따종디엔핑 세트가 싸요.</div>
+    </article>
+    <div class="note">구운 생선. 훠궈가 부담스러운 날의 자리를 대신해요. 영업시간은 후기마다 달라서 고덕지도에서 확인하세요.</div>
+  </div>
+  <div class="fpanel" data-food="spicy" hidden>
+    <article class="fi">
+      <div class="fh"><b>양지롱푸</b> <span class="zh" title="눌러서 복사">杨记隆府</span><span class="badge b-book">월 점심 후보</span></div>
+      <div class="fw">래플스시티점 · 해방비 临江支路 본점 · 1인 60~70위안</div>
+      <div class="d">대표 메뉴는 매운 닭튀김 라즈지(辣子鸡). 안 맵게 먹으려면 볶음밥(芽菜炒饭 — "인생 볶음밥"이라는 후기), 바삭한 가지(风味脆皮茄), 카이란 볶음. 따종디엔핑 할인이 커요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>라오간지아</b> <span class="zh" title="눌러서 복사">老甘家江湖菜小龙虾</span><span class="badge b-opt">대안</span></div>
+      <div class="fw"><span class="src">@bobu_log</span></div>
+      <div class="d">민물가재(샤오룽샤)와 장후차이.</div>
+    </article>
+  </div>
+  <div class="fpanel" data-food="skewer" hidden>
+    <article class="fi">
+      <div class="fh"><b>카오스</b> <span class="zh" title="눌러서 복사">烤事(解放碑店)</span><span class="badge b-must">토 21:30</span></div>
+      <div class="fw">해방비 루쭈먀오 · 숙소에서 1.5km, 택시 5분 · 18:00~02:00 · 1인 50~70위안 · <span class="src">@bobu_log</span></div>
+      <div class="d">10년 넘은 현지 노포. 양꼬치가 개당 5위안인데 냄새가 없어서 세 번 더 시켰다는 후기. 옥수수·팽이버섯·굴구이·마늘당면도 추천이 많아요. <b>골목 안이라 찾기 어렵고 실내 자리가 2~4개뿐</b>, 주문서를 중국어로 써야 하니 메뉴 한자를 캡처해 가세요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>하오팅카오바</b> <span class="zh" title="눌러서 복사">豪廷烤吧</span><span class="badge b-opt">대안</span></div>
+      <div class="fw">신화루 · 약 1.2km · 저렴</div>
+      <div class="d">냉장고에서 꼬치를 직접 골라 담는 방식이라 주문이 쉬워요. 삼겹살 꼬치를 강하게 추천하는 후기. 바닥이 지저분한 노포 분위기예요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>자오창커우 야시장</b> <span class="zh" title="눌러서 복사">较场口夜市</span><span class="badge b-opt">구경 겸</span></div>
+      <div class="fw">자오창커우역 근처 · 꼬치 하나 4~22위안</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>황유밍 바베큐</b> <span class="zh" title="눌러서 복사">黄玉明烤肉</span><span class="badge b-opt">대안</span></div>
+      <div class="fw"><span class="src">@bobu_log</span></div>
+      <div class="d">최근 한국인 후기는 찾지 못했어요.</div>
+    </article>
+  </div>
+  <div class="fpanel" data-food="dimsum" hidden>
+    <article class="fi">
+      <div class="fh"><b>점도덕 다핑점</b> <span class="zh" title="눌러서 복사">点都德(龙湖时代店)</span><span class="badge b-must">일 09:30</span></div>
+      <div class="fw">다핑 시대천가 A관 · 어링·리쯔바 바로 근처 · 09:30~ · 1인 약 90위안 · <span class="src">@bobu_log</span></div>
+      <div class="d">충칭 매장 중 가장 일찍 열어요. 붉은 쌀 창펀(红米肠), 새우 하가우(虾饺), 샤오마이(烧卖), 차슈바오(叉烧包). 2025년 9월 돼지 창펀(猪肠粉)에서 금지 방부제가 나와 그 메뉴는 전국에서 빠졌어요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>점도덕 The Ring점</b> <span class="zh" title="눌러서 복사">点都德(光环店)</span><span class="badge b-book">월 11:30 후보</span></div>
+      <div class="fw">The Ring 4층 · 10:00~ · 1인 약 90위안</div>
+      <div class="d">볶음면(豉油皇炒面), 커스터드번, 红米肠. 평일 11시에 웨이팅이 없었다는 후기.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>점도덕 관음교점</b> <span class="zh" title="눌러서 복사">点都德(龙湖北城天街店)</span><span class="badge b-opt">대안</span></div>
+      <div class="fw">관음교 · 약 4km · 10:00~ · 1인 약 90위안</div>
+      <div class="d">한국인 후기가 가장 많은 지점. 金莎红米肠은 꼭 시키라는 평이 많아요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>표숙</b> <span class="zh" title="눌러서 복사">表叔Uncle·港式茶餐厅(解放碑店)</span><span class="badge b-opt">대안</span></div>
+      <div class="fw">해방비 · 걸어갈 거리</div>
+      <div class="d">홍콩식 식당이라 딤섬은 일부만 있어요. 거위구이(烧鹅)와 소고기 볶음 쌀국수(干炒牛河).</div>
+    </article>
+    <div class="note">점도덕은 어느 지점이나 차값이 1인 7~8위안 따로 붙어요.</div>
+  </div>
+  <div class="fpanel" data-food="mild" hidden>
+    <article class="fi">
+      <div class="fh"><b>녹차식당</b> <span class="zh" title="눌러서 복사">绿茶餐厅(光环广场店)</span><span class="badge b-book">월 11:30 후보</span></div>
+      <div class="fw">The Ring 4층 · 1인 약 60위안 · <span class="src">@bobu_log</span></div>
+      <div class="d">저장 요리 체인. 빵 디저트(面包诱惑), 당면새우(粉丝裹虾), 돌솥두부(石锅西施豆腐), 녹차 통닭(绿茶烤鸡), 동파육(东坡肉). "매운 거 피난처"라는 평과 "맛은 체인점 평균"이라는 평이 함께 있어요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>윈성</b> <span class="zh" title="눌러서 복사">芸笙·川菜名門(来福士店)</span><span class="badge b-opt">대안</span></div>
+      <div class="fw">래플스시티 4층 · 1인 60~80위안</div>
+      <div class="d">창가에서 강이 보이고 직원이 친절해요. 담백한 채소볶음(生炒菜心). 다만 기본은 사천요리라 매운 메뉴가 많아요.</div>
+    </article>
+    <div class="note">마라에 질렸을 때. 녹차식당도 점도덕도 <b>숙소 근처에는 매장이 없고</b>, 둘 다 월요일에 가는 The Ring 4층에 있어요. 와이포지아(外婆家)는 매장을 줄이는 중이라 충칭에 없어요.</div>
+  </div>
+  <div class="fpanel" data-food="noodle" hidden>
+    <article class="fi">
+      <div class="fh"><b>하오요우라이</b> <span class="zh" title="눌러서 복사">好又来酸辣粉</span><span class="badge b-must">토 13:45</span></div>
+      <div class="fw">해방비 바이루 먹자골목 · <span class="src">@bobu_log</span></div>
+      <div class="d">시큼하고 매운 당면 한 그릇. 빨리 먹고 일어날 수 있어요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>추이구베이</b> <span class="zh" title="눌러서 복사">脆骨杯</span><span class="badge b-opt">양이 모자라면</span></div>
+      <div class="fw">같은 골목 · <span class="src">@bobu_log</span></div>
+      <div class="d">오도독뼈 튀김.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>등등면</b> <span class="zh" title="눌러서 복사">十八梯邓凳面</span><span class="badge b-must">토 16:00</span></div>
+      <div class="fw">십팔제 · 八一路店은 24시간 · <span class="src">@bobu_log</span></div>
+      <div class="d">충칭소면. 맵기를 조절할 수 있어요. 홍유만두(红油抄手)가 옆 귀신만두보다 낫다는 평이 많아요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>귀신만두</b> <span class="zh" title="눌러서 복사">鬼包子</span><span class="badge b-opt">줄이 짧으면</span></div>
+      <div class="fw">해방비 八一路 · 등등면 바로 옆</div>
+      <div class="d">평이 갈려요. 갓 나온 걸 따뜻할 때 먹으면 육즙이 좋다는 쪽과, 피가 두껍고 느끼하다는 쪽. 줄을 서서까지 먹을 정도는 아니라는 의견이 꽤 있어요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>라오마차오서우</b> <span class="zh" title="눌러서 복사">老麻抄手(解放碑总店)</span><span class="badge b-opt">아침 대안</span></div>
+      <div class="fw">해방비 · 07:00~24:00</div>
+      <div class="d">매운 기름 완탕.</div>
+    </article>
+  </div>
+  <div class="fpanel" data-food="dessert" hidden>
+    <article class="fi">
+      <div class="fh"><b>찹쌀요거트</b> <span class="zh" title="눌러서 복사">一只酸奶牛</span><span class="badge b-must">토 16:40</span></div>
+      <div class="fw">해방비</div>
+      <div class="d">아보카도 + 흑미 조합이 유튜브 브이로그 단골.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>차안열색</b> <span class="zh" title="눌러서 복사">茶颜悦色</span><span class="badge b-must">토 16:40</span></div>
+      <div class="fw">해방비</div>
+      <div class="d">대표 메뉴 유란라떼(幽兰拿铁). 크림은 호불호가 갈려요.</div>
+    </article>
+    <article class="fi">
+      <div class="fh"><b>바오스푸</b> <span class="zh" title="눌러서 복사">鲍师傅糕点(临江门店)</span><span class="badge b-opt">아침 대안</span></div>
+      <div class="fw">숙소 근처</div>
+      <div class="d">빵.</div>
+    </article>
+  </div>
   <h3>빼도 되는 것</h3>
-  <div class="skip"><span>홍야동 내부</span><span>왕홍 메이크업 스냅</span><span>귀신만두</span><span>십팔제 세모빵</span><span>괴성루</span><span>충칭동물원</span></div>
+  <div class="skip"><span>홍야동 내부</span><span>왕홍 메이크업 스냅</span><span>십팔제 세모빵</span><span>괴성루</span><span>충칭동물원</span></div>
+  <div class="note">따종디엔핑 <span class="zh">大众点评</span> 에서 금액권이나 세트를 미리 사 두면 점도덕·녹차식당·양지롱푸·카오지앙이 10~40% 싸져요(사용 시작일 조건 확인). 영업시간은 블로그마다 다르게 적힌 곳이 있으니 가기 전에 고덕지도에서 한 번 확인하세요.</div>
 </section>
 
 <section id="tips">
@@ -324,8 +467,8 @@
 
 <div id="toast"></div>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=547"></script>
-<script src="/js/chongqing.js?v=547"></script>
+<script src="/js/map-config.js?v=548"></script>
+<script src="/js/chongqing.js?v=548"></script>
 
 <footer>2026.12.3 작성 · 운영시간·날씨는 변동될 수 있으니 출발 전 재확인하세요</footer>
 </div>
