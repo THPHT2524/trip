@@ -1,0 +1,204 @@
+/* chongqing.js — 충칭 2박3일 일정표(/chongqing)의 지도와 중문명 복사.
+   ─────────────────────────────────────────────────────────────────────────
+   ★이 페이지는 **한 번 쓰는 일정표**다. 앱(index.html)과 아무것도 공유하지 않고
+     supabase 도 db.js 도 안 싣는다 — 로그인도 저장도 없다. 지도 하나와 복사 하나다.
+   ★★받은 원본은 Leaflet + OpenStreetMap 타일이었다. 갈아 끼운 것은 취향이 아니라
+     **CSP** 다: 이 사이트는 script-src 'self' 라 unpkg 의 스크립트도 인라인 <script> 도
+     안 돈다. 라이브러리를 하나 더 들이고 타일 주소를 허용 목록에 뚫느니, 저장소가
+     이미 싣고 있는 MapLibre + MapTiler 를 쓰는 편이 자취가 적다(앱의 지도 탭과 같다).
+   ⚠ **로컬에서는 지도가 안 뜬다.** MapTiler 키가 thpht-trip.vercel.app 출처로 묶여
+     있어서다(js/map-config.js 주석 참고). 배포본에서 확인할 것. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ── 중문명 복사 ─────────────────────────────────────────────────────
+     고덕지도·디디 검색창에 붙여넣거나 기사에게 보여 주려고 있다. 원본 그대로다. */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('.zh');
+    if (!el) return;
+    var t = el.textContent.trim();
+    var done = function () {
+      var b = $('toast');
+      b.textContent = '복사됨: ' + t + '  → 고덕지도에 붙여넣기';
+      b.style.opacity = 1;
+      setTimeout(function () { b.style.opacity = 0; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, done);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (_) { /* 안 되면 토스트만 */ }
+      ta.remove(); done();
+    }
+  });
+
+  /* ── 동선 ─────────────────────────────────────────────────────────────
+     ★★좌표가 **[경도, 위도]** 다. Leaflet 은 [위도, 경도] 였으므로 원본에서 뒤집었다 —
+       뒤집는 것을 잊으면 핀이 전부 인도양 한가운데에 선다(조용히 틀린다).
+     ★opt = 둘 중 하나 고르는 곳, far = 공항. 둘 다 **동선 선과 화면 맞춤에서 뺀다** —
+       츠치커우와 공항은 시내에서 멀어서, 넣으면 시내 핀들이 한 점으로 뭉친다. */
+  var C = { sat: '#ff7a45', sun: '#5aa9ff', mon: '#5fd08a' };
+  var H = [106.5772, 29.5642];              // 홀리데이 리버뷰 호텔
+  var P = {
+    sat: [
+      { n: '1', t: '13:30', name: '홀리데이 리버뷰 호텔', cn: '假日江景酒店(解放碑洪崖洞店) · 沧白路73号 · 짐 맡기기 (체크인 15:00)', ll: H, hotel: 1 },
+      { n: '2', t: '14:00', name: '대한민국 임시정부청사', cn: '大韩民国临时政府旧址 · 16:30 입장 마감', ll: [106.56582, 29.55860] },
+      { n: '3', t: '15:00', name: '산성보도 (영사항에서 내리막)', cn: '山城步道 · 领事巷', ll: [106.56247, 29.55561] },
+      { n: '4', t: '15:45', name: '십팔제', cn: '十八梯 · 등등면 소면', ll: [106.56896, 29.55413] },
+      { n: '5', t: '16:30', name: '해방비', cn: '解放碑', ll: [106.57337, 29.56011] },
+      { n: '6', t: '17:00', name: '페이제 훠궈 (홍야동점)', cn: '珮姐老火锅 洪崖洞店', ll: [106.57713, 29.56528] },
+      { n: '7', t: '17:45', name: '천시문대교 (홍야동 뷰 스팟)', cn: '千厮门大桥 · 강북 쪽에서 진입', ll: [106.57560, 29.56720] },
+      { n: '8', t: '18:30', name: '홍야동 점등', cn: '洪崖洞', ll: [106.57534, 29.56507] },
+      { n: '9', t: '19:30', name: '양강 야경 유람선 (부두 근사치)', cn: '两江游 · 바우처에서 탑승 부두 확인', ll: [106.57760, 29.56640] },
+    ],
+    sun: [
+      { n: '1', t: '08:00', name: '리쯔바역', cn: '李子坝站 · 1번 출구 관경대', ll: [106.53392, 29.55566] },
+      { n: '2', t: '10:00', name: 'TESTBED2 (어링얼창)', cn: '鹅岭二厂', ll: [106.53685, 29.55376] },
+      { n: '3', t: '12:00', name: '(선택) 츠치커우 고진', cn: '磁器口', ll: [106.44244, 29.57930], opt: 1 },
+      { n: '4', t: '15:00', name: '백상거', cn: '白象居 · 산스지 카페', ll: [106.58135, 29.55853] },
+      { n: '5', t: '16:30', name: '장강삭도 북역 → 남역', cn: '长江索道(新华路站) · 대기 40분 넘으면 포기', ll: [106.58444, 29.55804], cable: [106.58976, 29.55550] },
+      { n: '6', t: '17:30', name: '하호리 · 용문호 거리', cn: '下浩里 · 龙门浩老街', ll: [106.59140, 29.55960] },
+      { n: '7', t: '18:30', name: '남산 일과수 야경', cn: '南山一棵树观景台', ll: [106.59883, 29.54795] },
+    ],
+    mon: [
+      { n: '1', t: '08:00', name: '체크아웃 · 짐 맡기기', cn: '假日江景酒店(解放碑洪崖洞店)', ll: H, hotel: 1 },
+      { n: '2', t: '10:00', name: '래플스 전망대', cn: '来福士探索港 · 10:00 개장', ll: [106.58313, 29.56756] },
+      { n: '2′', t: '10:00', name: '(대안) 쓰촨미술학원 낙서거리', cn: '黄桷坪涂鸦街', ll: [106.53299, 29.49898], opt: 1 },
+      { n: '3', t: '13:30', name: '짐 찾기', cn: '假日江景酒店(解放碑洪崖洞店)', ll: [106.57735, 29.56425], hotel: 1 },
+      { n: '✈', t: '14:15', name: '충칭 장베이 공항 → 17:15 출발', cn: '重庆江北国际机场 · 15:15까지 도착', ll: [106.65179, 29.70957], far: 1 },
+    ],
+  };
+  var DAYS = ['sat', 'sun', 'mon'];
+  var CABLE_S = [106.58976, 29.55550];      // 장강삭도 남역
+
+  var note = function (msg) { $('map').innerHTML = '<div style="padding:20px;color:#9aa3b2">' + msg + '</div>'; };
+  var MT = (typeof MAPTILER_KEY === 'string' && MAPTILER_KEY) ? MAPTILER_KEY : '';
+  if (!MT) { note('지도 키가 없습니다 — js/map-config.js 를 확인하세요.'); return; }
+  if (typeof maplibregl === 'undefined') { note('지도를 불러오지 못했어요. 인터넷 연결을 확인하세요.'); return; }
+
+  var map;
+  try {
+    /* 워커를 **파일로** 준다 — csp 전용 빌드라 blob: 을 열 필요가 없다(app 과 같다). */
+    maplibregl.setWorkerUrl('/js/vendor/maplibre-gl-csp-worker-5.24.0.js');
+    map = new maplibregl.Map({
+      container: 'map',
+      /* 어두운 페이지라 어두운 스타일. streets 를 고른 것은 **골목과 지명이 필요**해서다
+         — 이 지도를 보는 이유가 '어디서 어디로 걷나' 라서 dataviz 로는 모자란다. */
+      style: 'https://api.maptiler.com/maps/streets-v2-dark/style.json?key=' + MT,
+      center: [106.5772, 29.5642], zoom: 12,
+      attributionControl: false,
+      scrollZoom: false,                    // 긴 페이지 안이다 — 굴리면 페이지가 내려가야 한다
+      dragRotate: false, touchPitch: false, // 2D 로 족하다
+      /* CJK 는 서버 글리프를 안 받고 브라우저 글꼴로 그린다(전부 받으면 수십 MB). */
+      localIdeographFontFamily: "'PingFang SC','Microsoft YaHei','Noto Sans SC','Apple SD Gothic Neo','Noto Sans KR',sans-serif",
+    });
+  } catch (e) {
+    note('이 브라우저에서 지도를 열지 못했습니다 (WebGL 미지원).');
+    return;
+  }
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  /* 저작자 표시는 못 지운다 — MapTiler 약관과 OSM 의 ODbL 이 둘 다 요구한다. */
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+  /* 키가 막히거나 한도를 넘기면 타일이 **조용히** 안 온다 — 빈 판만 남으면 왜인지 알 길이
+     없다. 로컬에서 여는 경우가 늘 그렇다(키가 배포 주소로 묶여 있다). 한 번만 적는다. */
+  var told = false;
+  map.on('error', function () {
+    if (told) return;
+    told = true;
+    $('map').insertAdjacentHTML('beforeend',
+      '<div style="position:absolute;left:12px;bottom:12px;right:12px;padding:8px 10px;'
+      + 'background:rgba(15,17,21,.9);border:1px solid #2a2f3a;border-radius:8px;'
+      + 'color:#9aa3b2;font-size:12.5px">지도 타일을 못 받았어요 — 배포 주소(thpht-trip.vercel.app)'
+      + '에서만 열립니다.</div>');
+  });
+
+  /* ── 핀 ───────────────────────────────────────────────────────────────
+     DOM 마커다. 스타일을 갈아도 안 날아가고, 원본의 .pin css 를 그대로 쓴다. */
+  var markers = {};
+  DAYS.forEach(function (d) {
+    markers[d] = P[d].map(function (p) {
+      var el = document.createElement('div');
+      el.className = 'pin' + (p.opt ? ' opt' : '') + (p.hotel ? ' hotel' : '');
+      el.style.background = p.hotel ? '#fff' : C[d];
+      el.textContent = p.hotel ? '🏨' : p.n;
+      var pop = new maplibregl.Popup({ offset: 16, maxWidth: '260px' })
+        .setHTML('<b>' + p.t + ' · ' + p.name + '</b><br>' + p.cn);
+      return new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat(p.ll).setPopup(pop).addTo(map);
+    });
+  });
+
+  /* ── 선 ───────────────────────────────────────────────────────────────
+     ★스타일이 준비된 뒤에 얹는다. `map.isStyleLoaded()` 는 쓰지 않는다 — MapTiler
+       스타일에 영원히 로드되지 않는 소스가 하나 있어서 늘 false 다(js/map.js 주석). */
+  function lineOf(d) {
+    var out = [];
+    P[d].forEach(function (p) {
+      if (!p.opt && !p.far) out.push(p.ll);
+      if (p.cable) out.push(p.cable);       // 케이블카는 동선의 한 구간이기도 하다
+    });
+    return out;
+  }
+  map.on('style.load', function () {
+    DAYS.forEach(function (d) {
+      map.addSource('r-' + d, {
+        type: 'geojson',
+        data: { type: 'Feature', geometry: { type: 'LineString', coordinates: lineOf(d) } },
+      });
+      map.addLayer({
+        id: 'r-' + d, type: 'line', source: 'r-' + d,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C[d], 'line-width': 3, 'line-opacity': 0.8 },
+      });
+    });
+    /* 장강삭도는 걷는 길이 아니라 **강 위를 건너는 것**이라 따로 긋는다(노란 점선). */
+    map.addSource('cable', {
+      type: 'geojson',
+      data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [[106.58444, 29.55804], CABLE_S] } },
+    });
+    map.addLayer({
+      id: 'cable', type: 'line', source: 'cable',
+      paint: { 'line-color': '#ffd36a', 'line-width': 4, 'line-dasharray': [1.5, 1.5] },
+    });
+    show(cur);                              // 스타일이 늦게 오면 여기서 처음 맞춘다
+  });
+  /* 남역은 핀이 아니라 **작은 점**이다 — 일정 번호를 가진 곳이 아니라 내리는 자리다. */
+  var sEl = document.createElement('div');
+  sEl.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#ffd36a;border:2px solid #0f1115';
+  var sMark = new maplibregl.Marker({ element: sEl, anchor: 'center' }).setLngLat(CABLE_S)
+    .setPopup(new maplibregl.Popup({ offset: 10 }).setHTML('장강삭도 남역 (长江索道南站)')).addTo(map);
+
+  /* ── 날짜 고르기 ──────────────────────────────────────────────────────
+     '전체' 는 시내만 담고, '공항·외곽 포함' 이 츠치커우와 공항까지 넣어 줌을 뺀다. */
+  var cur = 'all';
+  function show(day) {
+    cur = day;
+    DAYS.forEach(function (d) {
+      var on = (day === 'all' || day === 'wide' || day === d);
+      markers[d].forEach(function (m) { m.getElement().style.display = on ? '' : 'none'; });
+      if (map.getLayer('r-' + d)) map.setLayoutProperty('r-' + d, 'visibility', on ? 'visible' : 'none');
+    });
+    var sunOn = (day === 'all' || day === 'wide' || day === 'sun');
+    sMark.getElement().style.display = sunOn ? '' : 'none';
+    if (map.getLayer('cable')) map.setLayoutProperty('cable', 'visibility', sunOn ? 'visible' : 'none');
+
+    var pts = [];
+    if (day === 'wide') DAYS.forEach(function (d) { P[d].forEach(function (p) { pts.push(p.ll); }); });
+    else if (day === 'all') DAYS.forEach(function (d) { pts = pts.concat(lineOf(d)); });
+    else pts = lineOf(day);
+    var b = new maplibregl.LngLatBounds();
+    pts.forEach(function (ll) { b.extend(ll); });
+    if (!b.isEmpty()) map.fitBounds(b, { padding: 40, maxZoom: 15, duration: 400 });
+
+    [].forEach.call(document.querySelectorAll('.mapbar button'), function (x) {
+      x.classList.toggle('on', x.dataset.day === day);
+      x.setAttribute('aria-pressed', String(x.dataset.day === day));
+    });
+  }
+  [].forEach.call(document.querySelectorAll('.mapbar button'), function (btn) {
+    btn.addEventListener('click', function () { show(btn.dataset.day); });
+  });
+  show('all');
+})();

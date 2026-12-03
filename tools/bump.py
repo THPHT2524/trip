@@ -31,9 +31,10 @@
 import hashlib, os, re, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# ?v 를 쓰는 HTML 이 둘이다 — /themore 를 더하면서 늘었다.
+# ?v 를 쓰는 HTML 이 셋이다 — /themore 와 /chongqing 을 더하면서 늘었다.
 # 하나만 올리면 다른 쪽이 옛 버전을 가리키고, check 가 "?v 가 서로 다릅니다" 로 막는다.
-PAGES = [os.path.join(ROOT, "index.html"), os.path.join(ROOT, "themore.html")]
+PAGES = [os.path.join(ROOT, "index.html"), os.path.join(ROOT, "themore.html"),
+         os.path.join(ROOT, "chongqing.html")]
 INDEX = PAGES[0]
 SW = os.path.join(ROOT, "sw.js")
 # css 도 ?v 를 쓴다 — @font-face 의 글꼴 URL. 페이지와 같은 번호로 올라가야 한다.

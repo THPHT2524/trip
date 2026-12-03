@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/themore", "destination": "/themore.html" },
+    { "source": "/chongqing", "destination": "/chongqing.html" },
     { "source": "/t/:id", "destination": "/index.html" },
     { "source": "/t/:id/:tab", "destination": "/index.html" }
   ],
@@ -37,6 +38,10 @@
     },
     {
       "source": "/themore",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/chongqing",
       "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
     },
     {
