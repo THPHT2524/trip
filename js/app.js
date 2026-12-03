@@ -80,6 +80,7 @@
   const spotKey = (t, b) => (t || '') + '|' + b;
 
   function go(nextTripId, nextTab, push) {
+    const wasInTrip = !!tripId;   // 여행에서 나오는 길인가 — 아래에서 모양을 다시 받는다
     spot.set(spotKey(tripId, tab), window.scrollY);   // 떠나기 전에 자리를 적는다
     tripId = nextTripId || null;
     tab = nextTab || 'plan';
@@ -91,6 +92,9 @@
     /* ⚠ render() 뒤라야 한다 — 판이 hidden 이면 높이가 0 이라 scrollTo 가 잘린다.
        한 번도 안 가 본 판은 적어 둔 자리가 없으므로 0, 곧 예전과 같다. */
     if (push) window.scrollTo(0, spot.get(spotKey(tripId, tab)) || 0);
+    /* 여행 안에서 바꾼 것이 홈의 지도·곧 수에 닿는다. 그리는 일은 안 막는다 —
+       받아 온 뒤에 달라졌으면 그때 다시 그린다(refreshShape 주석 참고). */
+    if (wasInTrip && !tripId) refreshShape();
   }
 
   // ── 그리기 ────────────────────────────────────────────────────────────
@@ -807,6 +811,39 @@
         retryShape();
       }
     }, 900 * shapeTries);
+  }
+
+  /* ★★**여행에서 홈으로 나올 때 모양을 다시 받는다**(2026-12-03).
+     DB.trips.shape() 를 부르는 자리가 **부팅과 '다시 시도' 단추 둘뿐**이었다.
+     그래서 여행을 새로 만들어도 카드만 서고(createTrip 은 trips.list() 만 다시 받는다)
+     **세계지도의 점·카드의 곳 수·미니 레일은 다음에 앱을 켤 때까지 그대로**였다.
+     충칭(2026-12-04)을 넣고 "지도에 점이 안 뜬다, 당일이 되어야 뜨나" 로 드러났다 —
+     날짜 조건은 서버에도 화면에도 없다. 그냥 다시 안 받고 있었다.
+   ★왜 '홈으로 나올 때' 인가: 모양을 바꾸는 일(여행 만들기·일정 줄 넣고 고치기·여행
+     지우기)은 **전부 여행 안에서** 일어나고, 그 결과를 보는 곳은 홈 하나다. 여기 한
+     자리면 plan.js·crew.js 를 건드리지 않고 다 받는다.
+   ★retryShape 과 다르다 — 그건 '못 받았다' 를 메우는 것이고, 이건 '달라졌다' 를
+     따라가는 것이다. 그래서 실패해도 조용히 둔다(갖고 있는 것이 멀쩡한 값이다).
+   ★**달라졌을 때만 다시 그린다.** 홈 판이 노드 2,300개라 ← 를 누를 때마다 다시
+     그리면 그 값을 치르고도 화면은 똑같다. 게다가 go() 가 방금 되돌려 놓은 스크롤
+     자리를 흔든다 — 바뀐 게 있을 때만 그리고, 그때도 자리를 붙잡아 둔다. */
+  let shapeBusy = false;
+  async function refreshShape() {
+    /* 로그인 전이면 shape() 가 빈 것을 돌려준다 — 그걸로 덮으면 멀쩡한 사본이 날아간다 */
+    if (shapeBusy || DB.mode() !== 'cloud') return;
+    shapeBusy = true;
+    try {
+      const sh = await DB.trips.shape();
+      if (!sh) return;                      // 못 받았다 — 갖고 있던 것을 그대로 둔다
+      const before = JSON.stringify(shape);
+      setShape(sh);
+      Outbox.homeSet(trips, sh);            // 끊긴 곳에서 열 사본도 같이 새로
+      if (JSON.stringify(shape) === before) return;
+      const y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+    } catch (e) { /* 조용히 — 다음에 나올 때 또 받는다 */ }
+    finally { shapeBusy = false; }
   }
 
   // ── 여행 불러오기 ─────────────────────────────────────────────────────
