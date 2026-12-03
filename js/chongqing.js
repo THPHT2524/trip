@@ -71,7 +71,7 @@
          빼지 않는다: 월요일 오전을 통째로 여기 쓰기로 했으니 **그날의 동선 자체**다
          (far 는 공항처럼 일정이 아니라 떠나는 자리에만 붙인다). 좌표는 OSM 의
          光环购物中心 노드다(shop=mall, 2026-12-04 조회). */
-      { n: '2', t: '10:00', name: 'The Ring 광환구물공원', cn: '光环购物公园 · 渝北区湖彩路118号 · 지하철 5호선 重光站 직결', ll: [106.52597, 29.65307] },
+      { n: '2', t: '10:00', name: 'The Ring 광환구물공원', cn: '光环购物公园 · 渝北区湖彩路118号 · 지하철 5호선 重光站 직결', ll: [106.52597, 29.65307], wide: 1 },
       { n: '2′', t: '11:30', name: '(대안) 쓰촨미술학원 낙서거리', cn: '黄桷坪涂鸦街', ll: [106.53299, 29.49898], opt: 1 },
       { n: '2″', t: '11:30', name: '(대안) 래플스 전망대', cn: '来福士探索港 · 120~198위안', ll: [106.58313, 29.56756], opt: 1 },
       { n: '3', t: '13:30', name: '짐 찾기', cn: '假日江景酒店(解放碑洪崖洞店)', ll: [106.57735, 29.56425], hotel: 1 },
@@ -141,10 +141,16 @@
   /* ── 선 ───────────────────────────────────────────────────────────────
      ★스타일이 준비된 뒤에 얹는다. `map.isStyleLoaded()` 는 쓰지 않는다 — MapTiler
        스타일에 영원히 로드되지 않는 소스가 하나 있어서 늘 false 다(js/map.js 주석). */
-  function lineOf(d) {
+  /* ★★`core` 를 주면 **멀리 떨어진 곳을 뺀다**(p.wide). '전체' 로 화면을 맞출 때만
+       쓴다 — The Ring 하나가 시내에서 북으로 10km 라, 그것까지 담으려고 축소하면
+       사흘치 핀이 전부 아래 구석에 뭉쳐 '전체' 가 못 쓰게 된다(2026-12-04 배포본에서
+       그렇게 됐다). 동선 **선**에는 그대로 넣는다 — 월요일 오전을 거기서 쓰니까
+       그날의 길이 맞고, 선이 화면 밖으로 뻗는 모습이 '북쪽 어딘가로 간다' 를 말한다.
+     ★far(공항)와 다르다. far 는 일정이 아니라 떠나는 자리라 선에도 안 넣는다. */
+  function lineOf(d, core) {
     var out = [];
     P[d].forEach(function (p) {
-      if (!p.opt && !p.far) out.push(p.ll);
+      if (!p.opt && !p.far && !(core && p.wide)) out.push(p.ll);
       if (p.cable) out.push(p.cable);       // 케이블카는 동선의 한 구간이기도 하다
     });
     return out;
@@ -194,7 +200,7 @@
 
     var pts = [];
     if (day === 'wide') DAYS.forEach(function (d) { P[d].forEach(function (p) { pts.push(p.ll); }); });
-    else if (day === 'all') DAYS.forEach(function (d) { pts = pts.concat(lineOf(d)); });
+    else if (day === 'all') DAYS.forEach(function (d) { pts = pts.concat(lineOf(d, true)); });
     else pts = lineOf(day);
     var b = new maplibregl.LngLatBounds();
     pts.forEach(function (ll) { b.extend(ll); });
