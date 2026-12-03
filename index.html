@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#F1F4F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1A17" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="/css/maplibre-gl-5.24.0.css">
-<link rel="stylesheet" href="/css/app.css?v=541">
+<link rel="stylesheet" href="/css/app.css?v=542">
 </head>
 <body>
 
@@ -381,6 +381,18 @@
 
 <!-- 일정 입력 — 화면을 덮는 시트. 판 밖에 두는 이유: 판이 hidden 이면
      그 안의 dialog 는 showModal() 로도 안 열린다. -->
+<!-- 세계지도에서 집은 자리 — 그 자리의 공항들과 그 문을 지난 여행들.
+     판 밖에 두는 이유는 if-dlg 와 같다(판이 hidden 이면 showModal() 이 안 먹는다). -->
+<dialog id="wm-dlg" aria-labelledby="wm-t">
+  <div class="sheet">
+    <header class="sheethd">
+      <h2 id="wm-t">공항</h2>
+      <button class="sheetx" id="wm-close" type="button" aria-label="닫기">✕</button>
+    </header>
+    <div class="sheetbody" id="wm-body"></div>
+  </div>
+</dialog>
+
 <dialog id="if-dlg" aria-labelledby="if-sum">
   <div class="sheet">
     <header class="sheethd">
@@ -520,22 +532,22 @@
 <!-- 로드 순서가 곧 의존성이다. 클래식 스크립트라 전역 스코프를 공유한다 — 순서를 바꾸면 안 된다.
      gmaps.js 는 geo.js 의 GEO 를 쓰고, app.js 는 DB 를 쓴다. -->
 <script src="/js/vendor/supabase-js-2.111.0.js"></script>
-<script src="/js/supabase-config.js?v=541"></script>
-<script src="/js/map-config.js?v=541"></script>
-<script src="/js/money.js?v=541"></script>
-<script src="/js/util.js?v=541"></script>
-<script src="/js/worldmap.js?v=541"></script>
-<script src="/js/geo.js?v=541"></script>
-<script src="/js/gmaps.js?v=541"></script>
-<script src="/js/db.js?v=541"></script>
-<script src="/js/fx.js?v=541"></script>
-<script src="/js/outbox.js?v=541"></script>
+<script src="/js/supabase-config.js?v=542"></script>
+<script src="/js/map-config.js?v=542"></script>
+<script src="/js/money.js?v=542"></script>
+<script src="/js/util.js?v=542"></script>
+<script src="/js/worldmap.js?v=542"></script>
+<script src="/js/geo.js?v=542"></script>
+<script src="/js/gmaps.js?v=542"></script>
+<script src="/js/db.js?v=542"></script>
+<script src="/js/fx.js?v=542"></script>
+<script src="/js/outbox.js?v=542"></script>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/crew.js?v=541"></script>
-<script src="/js/plan.js?v=541"></script>
-<script src="/js/map.js?v=541"></script>
-<script src="/js/cost.js?v=541"></script>
-<script src="/js/app.js?v=541"></script>
+<script src="/js/crew.js?v=542"></script>
+<script src="/js/plan.js?v=542"></script>
+<script src="/js/map.js?v=542"></script>
+<script src="/js/cost.js?v=542"></script>
+<script src="/js/app.js?v=542"></script>
 
 </body>
 </html>

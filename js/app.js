@@ -407,15 +407,19 @@
   }
 
   function worldHtml(air, legs) {
-    /* 같은 공항을 **몇 번** 지났는지까지 센다 — 점 크기가 그 수다. */
+    /* 같은 공항을 **몇 번** 지났는지까지 센다 — 점 크기가 그 수다.
+       ★이름과 지난 여행도 같이 담는다(2026-12-03) — 점을 누르면 열리는 시트가
+         이걸로 채워진다. 세는 일과 같은 순회라 따로 돌 것이 없다. */
     const seen = new Map();
     air.forEach(r => {
       if (!/공항$/.test(String(r.name || ''))) return;
       const p = WORLD.at(r.lat, r.lng);      // 좌표가 없거나 이상하면 null 을 준다
       if (!p) return;
       const k = p.x.toFixed(1) + ',' + p.y.toFixed(1);
-      const hit = seen.get(k);
-      if (hit) hit.n += 1; else seen.set(k, { x: p.x, y: p.y, n: 1 });
+      let hit = seen.get(k);
+      if (!hit) { hit = { x: p.x, y: p.y, n: 0, name: String(r.name), trips: new Set() }; seen.set(k, hit); }
+      hit.n += 1;
+      hit.trips.add(r.trip_id);
     });
     if (seen.size < 2) return '';            // 점 하나짜리 지도는 지도가 아니다
 
@@ -450,11 +454,45 @@
     const dots = pts.map(p => c(p, rOf(p.n))).join('');
     /* 집은 **속이 빈 점**. 다녀온 곳이 아니라 떠나온 곳이라 다르게 그린다. */
     const home = WORLD.at(HOME.lat, HOME.lng);
-    return `<svg class="wmap" viewBox="${WORLD.vb}" role="img"`
-         + ` aria-label="다녀온 공항 ${seen.size}곳"><path class="wland" d="${WORLD.d}"/>`
+    wspots = clump(pts);
+    /* 지도를 **단추로 감싼다**. 생김새는 그대로고(css .wmapb 가 단추 꼴을 다 걷는다)
+       읽어 주는 쪽에서는 그림이 아니라 누를 것이 된다 — 그래서 label 을 단추로
+       올리고 svg 는 숨긴다. 같은 설명을 두 번 읽히지 않는다. */
+    return `<button type="button" class="wmapb"`
+         + ` aria-label="다녀온 공항 ${seen.size}곳 — 눌러서 어디인지 보기">`
+         + `<svg class="wmap" viewBox="${WORLD.vb}" aria-hidden="true">`
+         + `<path class="wland" d="${WORLD.d}"/>`
          + `<g class="wleg">${arcs}</g>`
          + `<g class="wglow">${glow}</g><g class="wdot">${dots}</g>`
-         + `<circle class="whome" cx="${home.x.toFixed(1)}" cy="${home.y.toFixed(1)}" r="4.5"/></svg>`;
+         + `<circle class="whome" cx="${home.x.toFixed(1)}" cy="${home.y.toFixed(1)}" r="4.5"/>`
+         + `</svg></button>`;
+  }
+
+  /* ── 세계지도에서 누를 수 있는 자리 ──────────────────────────────────────
+     ★★**점 하나씩은 못 누른다**(2026-12-03 실측, 375px). 지도는 341×148px 로 그려지고
+       점 지름은 2.4~5.1px, 가장 가까운 두 점 사이는 **0.34px** 다 — 사실상 한 점이다.
+       공항 27곳이 화면 8px 안에서 **14덩어리**로 뭉친다: 제주·대구·포항경주·나하·
+       상하이 푸둥이 한 자리고, 홍콩·타오위안·마카오, 하네다·나리타·간사이,
+       두바이·도하, 치앙마이·수완나품, 포르투·리스본, LA·라스베이거스·샌프란시스코가
+       각각 한 자리다. 44px 터치 영역을 점마다 줄 자리가 없다.
+     ★지도를 키워 떼어 놓는 길은 없다 — 0.34px 을 8px 로 벌리려면 23배다.
+     ★그래서 **점이 아니라 자리를 집는다.** 지도 아무 데나 누르면 가장 가까운 덩어리를
+       열고, 거기 겹친 공항을 한 장에 다 적는다. 손가락이 겨누는 것이 점이 아니라
+       그 점이 차지한 칸이 되므로, 14덩어리면 넉넉하다.
+     ★묶는 자는 화면 8px(=SVG 24). 터치 기준인 44px 로 묶으면 일본이 통째로 한 덩어리가
+       된다 — 묶는 것은 '한 점으로 보이는가' 고, 누르는 넉넉함은 최근접이 따로 맡는다. */
+  const CLUMP = 24;
+  let wspots = [];
+  function clump(pts) {
+    /* 많이 지난 점부터 집어 **그 점이 덩어리의 자리**가 되게 한다. 순서를 안 정하면
+       같은 덩어리가 그릴 때마다 다른 점을 대표로 세운다. */
+    const out = [];
+    [...pts].sort((x, y) => y.n - x.n).forEach(p => {
+      const near = out.find(s => Math.hypot(s.x - p.x, s.y - p.y) <= CLUMP);
+      if (near) near.ports.push(p);
+      else out.push({ x: p.x, y: p.y, ports: [p] });
+    });
+    return out;
   }
 
   /* ── 여권 ────────────────────────────────────────────────────────────────
@@ -578,6 +616,72 @@
     }
   }
   addEventListener('resize', fitFlags);
+
+  /* 집을 수 있는 거리. SVG 120 = 375px 화면에서 41px 쯤이다.
+     ★상한을 안 두면 남태평양 한가운데를 눌러도 제주가 열린다 — 그건 지도가 아니라
+       복권이다. 넉넉하되 '그 근처를 겨눴다' 가 사실이어야 한다. */
+  const REACH = 120;
+  function nearSpot(svg, ev) {
+    const m = svg.getScreenCTM();
+    if (!m) return null;
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX; pt.y = ev.clientY;
+    const q = pt.matrixTransform(m.inverse());
+    let best = null, bd = REACH;
+    wspots.forEach(s => {
+      const d = Math.hypot(s.x - q.x, s.y - q.y);
+      if (d <= bd) { bd = d; best = s; }
+    });
+    return best;
+  }
+
+  /* 한 자리에 겹친 공항들과, 그 문을 지난 여행들.
+     ★★**주어는 공항이다.** 나라와 도시는 여행의 값이지 공항의 값이 아니라서, 그대로
+       점에 붙이면 '도하공항 — 몰디브' 가 된다(갈아타느라 공항에만 있었던 여행이다).
+       그래서 공항 이름을 머리로 세우고 나라·도시·일자는 **여행 줄**에 붙인다 —
+       '공항은 지나온 문이지 다녀온 곳이 아니다'(passportHtml 주석과 같은 규칙).
+     ★여행은 trips 순서를 그대로 쓴다 — 이미 최신순이라 따로 정렬할 것이 없다. */
+  function wsheetHtml(spots) {
+    const nationsOf = t => U.codeList(t.country).map(c => U.countryName(c)).filter(Boolean);
+    const when = t => (t.start_on
+      ? t.start_on.replace(/-/g, '.') + (t.end_on ? ' – ' + U.md(t.end_on) : '')
+      : (t.end_on ? U.md(t.end_on) : ''));
+    return spots.flatMap(s => s.ports).map(p => {
+      const rows = trips.filter(t => p.trips.has(t.id));
+      /* ★나라가 하나뿐이면 **공항 머리로 올린다**. 제주 아래 '한국' 이 열세 번 서는
+         것은 사실이지만 읽을 것이 못 된다 — 공항이 안 움직이니 나라도 안 움직인다.
+         ★섞일 때만 줄마다 적는다: 도하 하마드공항은 몰디브 가는 길에도, 아랍에미리트
+           가는 길에도 지난다. 그때가 이 칸이 실제로 일하는 때다. */
+      const nat = [...new Set(rows.flatMap(nationsOf))];
+      const one = nat.length === 1 ? nat[0] : '';
+      return `<section class="wport">
+        <h3>${esc(p.name)}${p.n > 1 ? `<span class="wn">${p.n}번</span>` : ''}${
+          one ? `<span class="wc">${esc(one)}</span>` : ''}</h3>
+        ${rows.map(t => {
+          const title = U.tripName(t.name, t.cities);
+          /* 여행 이름이 이미 말한 것은 안 적는다 — '제주 / 한국 · 제주' 는 한 줄 안에
+             같은 말이 두 번이다. 머리로 올린 나라도 뺀다. */
+          const sub = [...new Set([...nationsOf(t), ...U.cityList(t.cities)])]
+            .filter(x => x !== one && !title.includes(x)).join(' · ');
+          return `<div class="wtrip"><b>${esc(title)}</b><time>${esc(when(t))}</time>`
+            + (sub ? `<i>${esc(sub)}</i>` : '') + '</div>';
+        }).join('')}
+      </section>`;
+    }).join('');
+  }
+
+  function openWorld(spots) {
+    const ports = spots.flatMap(s => s.ports);
+    if (!ports.length) return;
+    $('wm-t').textContent = ports.length === 1 ? ports[0].name
+      : (spots.length === 1 ? `${ports[0].name} 외 ${ports.length - 1}곳`
+        : `다녀온 공항 ${ports.length}곳`);
+    const body = $('wm-body');
+    body.innerHTML = wsheetHtml(spots);
+    body.scrollTop = 0;
+    const d = $('wm-dlg');
+    if (!d.open) d.showModal();
+  }
 
   function passportHtml() {
     if (!trips.length) return '';
@@ -1236,6 +1340,17 @@
   });
   drawLegs();
   $('join').addEventListener('submit', joinTrip);
+  /* 지도 누름. 판은 다시 그려져도 이 판 자체는 그대로라 위임으로 한 번만 건다.
+     ★ev.detail 이 0 이면 **키보드로 눌렀다**(Enter·Space). 그때는 겨눈 좌표가 없으니
+       전부 연다 — 탭 한 번으로 지도를 통째로 읽을 수 있는 길이기도 하다. */
+  $('passport').addEventListener('click', ev => {
+    const btn = ev.target.closest('.wmapb');
+    if (!btn || !wspots.length) return;
+    openWorld(ev.detail ? [nearSpot(btn.querySelector('svg'), ev)].filter(Boolean) : wspots);
+  });
+  $('wm-close').addEventListener('click', () => $('wm-dlg').close());
+  $('wm-dlg').addEventListener('click', e => { if (e.target === $('wm-dlg')) $('wm-dlg').close(); });
+
   $('back').addEventListener('click', () => go(null, 'plan', true));
 
   $('trips').addEventListener('click', async e => {

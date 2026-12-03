@@ -27,7 +27,7 @@
 
 @font-face {
   font-family: 'Plex Mono';
-  src: url('../fonts/ibm-plex-mono-400.woff2?v=541') format('woff2');
+  src: url('../fonts/ibm-plex-mono-400.woff2?v=542') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap;
   unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153,
     U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309,
@@ -37,7 +37,7 @@
 }
 @font-face {
   font-family: 'Plex Mono';
-  src: url('../fonts/ibm-plex-mono-500.woff2?v=541') format('woff2');
+  src: url('../fonts/ibm-plex-mono-500.woff2?v=542') format('woff2');
   font-weight: 500; font-style: normal; font-display: swap;
   unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153,
     U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309,
@@ -47,7 +47,7 @@
 }
 @font-face {
   font-family: 'Plex Mono';
-  src: url('../fonts/ibm-plex-mono-600.woff2?v=541') format('woff2');
+  src: url('../fonts/ibm-plex-mono-600.woff2?v=542') format('woff2');
   font-weight: 600; font-style: normal; font-display: swap;
   unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153,
     U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309,
@@ -2065,6 +2065,16 @@ input.code { font-size: 17px; letter-spacing: .14em; text-align: center; }
    가져왔다 — 지도 · 국기 · 격자 · MRZ 순서. 색은 우리 것을 쓴다.
    ★타일이 아니라 선 하나(js/worldmap.js)라 끊긴 곳에서도 그려진다.
    ★카드 맨 위라 위쪽 모서리를 여권과 함께 둥글린다(.pass 의 overflow:hidden 이 맡는다). */
+/* ★지도를 **단추로 감쌌다**(2026-12-03) — 점은 못 누르지만 자리는 누를 수 있다
+     (js 의 clump 주석에 실측이 있다). 생김새는 한 톨도 안 바뀐다: 단추의 기본 꼴을
+     전부 걷고 지도만 남긴다. 폭을 100% 로 박는 것을 잊으면 단추가 제 내용만큼만
+     줄어들어 지도가 가운데에 좁게 선다. */
+.wmapb {
+  display: block; width: 100%; padding: 0; border: 0; background: none;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+/* 초점 테를 **안쪽**에 그린다 — 여권 카드의 overflow:hidden 이 바깥 테를 잘라 먹는다 */
+.wmapb:focus-visible { outline: 2px solid var(--route); outline-offset: -2px; }
 .wmap {
   display: block; width: 100%; height: auto;
   background: var(--wsea);
@@ -3069,21 +3079,49 @@ body.has-obox .fab {
 /* ── 입력 시트 ─────────────────────────────────────────────────────────
    폰에서는 **아래에서 올라오는 시트**다. 화면 가운데 뜬 상자보다 엄지에 가깝고,
    목록 위에 겹쳐 뜨므로 '어디에 넣는 중인지' 를 잃지 않는다. */
-#if-dlg {
+/* ★세계지도에서 집은 자리(#wm-dlg)도 같은 꼴이다 — 둘 다 '보던 것 위에 겹쳐 뜨는
+     것' 이라 모양이 다르면 두 물건으로 읽힌다. */
+#if-dlg, #wm-dlg {
   padding: 0; border: 0; background: none;
   max-width: 520px; width: 100%;
   margin: auto auto 0;                 /* 아래에 붙인다 */
   max-height: 88dvh;
 }
-#if-dlg::backdrop { background: rgba(10, 22, 19, .45); }
-#if-dlg .sheet { border-radius: var(--r-lg) var(--r-lg) 0 0; }   /* 아래에 붙으니 위 두 귀만 둥글다 */
+#if-dlg::backdrop, #wm-dlg::backdrop { background: rgba(10, 22, 19, .45); }
+/* 아래에 붙으니 위 두 귀만 둥글다 */
+#if-dlg .sheet, #wm-dlg .sheet { border-radius: var(--r-lg) var(--r-lg) 0 0; }
 /* ★기본 규칙이 이 미디어쿼리 **뒤에** 있었다. 특이도가 같아 나중 것이 이기므로
    넓은 화면에서도 위 두 귀만 둥근 채였다 — 규칙은 살아 있는데 효과가 없었다
    (2026-09-03). 기본을 위로 올려 순서를 바로잡는다. */
 @media (min-width: 560px) {            /* 넓은 화면에서는 가운데 상자 */
-  #if-dlg { margin: auto; max-height: 84dvh; }
-  #if-dlg .sheet { border-radius: var(--r); }
+  #if-dlg, #wm-dlg { margin: auto; max-height: 84dvh; }
+  #if-dlg .sheet, #wm-dlg .sheet { border-radius: var(--r); }
 }
+
+/* ── 세계지도에서 집은 자리 ────────────────────────────────────────────
+   한 자리에 공항이 여럿 겹친다(제주 자리에 다섯) — 그래서 공항마다 칸을 나누고
+   그 아래에 그 문을 지난 여행을 줄로 적는다. 자세한 까닭은 js 의 clump 주석. */
+#wm-body { padding: 2px 14px 14px; }
+.wport { padding-top: 12px; }
+.wport + .wport { border-top: 1px solid var(--line); }
+.wport h3 {
+  display: flex; align-items: baseline; gap: 8px;
+  margin: 0 0 2px; font-size: var(--t-read); font-weight: 700; letter-spacing: -.01em;
+}
+/* 몇 번 지났는지 — 점 크기가 말하던 것을 글자로 한 번 더. 한 번뿐이면 안 적는다. */
+.wport .wn { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink-3); }
+/* 나라 — 그 공항을 지난 여행이 전부 한 나라일 때만 선다(js 의 wsheetHtml 주석). */
+.wport .wc { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+/* 여행 한 줄: 이름과 일자가 한 행, 나라·도시가 그 아래.
+   ★일자를 오른쪽 끝에 붙여 세로로 줄을 세운다 — 여행이 열세 개 쌓이는 자리라
+     눈이 같은 칸을 따라 내려갈 수 있어야 한다. */
+.wtrip { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 5px 0; }
+.wtrip b { font-size: 14px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.wtrip time {
+  font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.wtrip i { grid-column: 1 / -1; font-style: normal; font-size: 12px; color: var(--ink-3); }
 
 /* ── 가운데 팝업 — 칸이 적은 것들(새 여행·참여) ────────────────────────
    일정 입력은 칸이 열둘이라 아래에서 올라오는 시트를 쓰지만, 여기는 서넛이다.
