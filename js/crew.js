@@ -57,7 +57,8 @@ const Crew = (function () {
     /* ★칸에는 **코드**를 보여준다. 링크는 375px 칸에서 잘려 못 읽는데,
        정작 사람이 읽고 불러 줄 수 있는 것은 코드다. 복사 단추가 링크를 가져간다. */
     $('crew-link').value = trip.invite_code || '';
-    $('crew-count').textContent = `${list.length}명`;
+    // 숫자만 <b> 로 — 등폭·자간이 '명' 까지 벌리지 않게(css/app.css 의 .cn b 주석)
+    $('crew-count').innerHTML = `<b>${list.length}</b>명`;
 
     // 설정 — 소유자만 고칠 수 있다
     $('set-name').value = trip.name || '';

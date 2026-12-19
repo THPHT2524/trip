@@ -146,9 +146,21 @@ const Maps = (function () {
       x.setAttribute('aria-pressed', String(x.dataset.base === base)));
   }
 
+  /* ★안내문은 **이 문으로만** 쓴다. 글이 들어가면 그 자리가 그만큼 자라는데, .tabs 는
+     placeTabs() 가 잰 높이 위에 얹히는 떠 있는 줄이라 다시 재지 않으면 안내문을 그대로
+     덮는다. 정상 경로(:481)는 '안내문이 생겼거나 사라졌으므로' 하고 부르고 있었는데,
+     오류를 알리는 세 곳이 textContent 를 직접 넣으며 똑같이 그 호출을 빠뜨렸다 —
+     하필 **무언가 잘못됐을 때만** 그 말이 탭바 밑으로 숨었다(2026-12-19 감사:
+     elementFromPoint 가 안내문 한가운데에서 BUTTON "지도" 를 돌려줬다). */
+  function setNote(msg) {
+    const el = $('map-note'); if (!el) return;
+    el.textContent = msg || '';
+    placeTabs();
+  }
+
   function ensureMap() {
     if (map) return map;
-    if (!MT) { $('map-note').textContent = '지도 키가 없습니다 — js/map-config.js 를 확인하세요.'; return null; }
+    if (!MT) { setNote('지도 키가 없습니다 — js/map-config.js 를 확인하세요.'); return null; }
     try {
       /* ★워커를 **파일로** 준다. 기본 빌드는 워커를 blob: 으로 만들어서 CSP 에
          worker-src blob: 을 열어야 한다. csp 전용 빌드는 그럴 필요가 없다. */
@@ -164,7 +176,7 @@ const Maps = (function () {
         localIdeographFontFamily: "'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif",
       });
     } catch (e) {
-      $('map-note').textContent = '이 브라우저에서 지도를 열지 못했습니다 (WebGL 미지원).';
+      setNote('이 브라우저에서 지도를 열지 못했습니다 (WebGL 미지원).');
       return null;
     }
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
@@ -180,9 +192,9 @@ const Maps = (function () {
     map.on('error', e => {
       if (told) return; told = true;
       const s = e && e.error && e.error.status;
-      $('map-note').textContent = (s === 403 || s === 401)
+      setNote((s === 403 || s === 401)
         ? '지도 타일이 거부됐습니다 — MapTiler 키의 허용 출처를 확인하세요.'
-        : '지도 타일을 받지 못했습니다 — 키 또는 사용 한도를 확인하세요.';
+        : '지도 타일을 받지 못했습니다 — 키 또는 사용 한도를 확인하세요.');
     });
     /* 시스템 테마가 바뀌면 '지도' 스타일도 밝고 어두운 것으로 갈아 끼운다 */
     matchMedia('(prefers-color-scheme: dark)')

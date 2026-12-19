@@ -27,7 +27,7 @@
 
 @font-face {
   font-family: 'Plex Mono';
-  src: url('../fonts/ibm-plex-mono-400.woff2?v=550') format('woff2');
+  src: url('../fonts/ibm-plex-mono-400.woff2?v=552') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap;
   unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153,
     U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309,
@@ -37,7 +37,7 @@
 }
 @font-face {
   font-family: 'Plex Mono';
-  src: url('../fonts/ibm-plex-mono-500.woff2?v=550') format('woff2');
+  src: url('../fonts/ibm-plex-mono-500.woff2?v=552') format('woff2');
   font-weight: 500; font-style: normal; font-display: swap;
   unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153,
     U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309,
@@ -47,7 +47,7 @@
 }
 @font-face {
   font-family: 'Plex Mono';
-  src: url('../fonts/ibm-plex-mono-600.woff2?v=550') format('woff2');
+  src: url('../fonts/ibm-plex-mono-600.woff2?v=552') format('woff2');
   font-weight: 600; font-style: normal; font-display: swap;
   unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153,
     U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309,
@@ -1788,10 +1788,14 @@ body.has-obox #view-trips { padding-bottom: var(--h-obox, 44px); }
    서식이 '총 N명' 을 적는 그 자리다. 값이므로 등폭으로, 이름표보다 진하게. */
 .acard .field > .cn {
   position: absolute; right: 12px; top: 7px;
-  font-family: var(--mono); font-variant-numeric: tabular-nums;
-  font-size: var(--t-micro); font-weight: 600; letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-micro); font-weight: 600;
   color: var(--ink-2); line-height: 1.35;
 }
+/* ★등폭과 자간은 **숫자에만** 준다(2026-12-19 감사). 값이 '2명' 이라 한글이 붙는데
+   통째로 등폭을 걸면 '명' 이 제 폭을 잃고 '2 명' 으로 벌어진다 — 등폭도 자간도
+   라틴의 조판이다. 바로 아래 1892 줄이 같은 말을 이미 적어 두고 있었다. */
+.acard .field > .cn b { font-family: var(--mono); letter-spacing: .02em; font-weight: inherit; }
 /* 이름표 — 칸 **안**의 작은 글씨. 번호가 앞에 선다 */
 .acard .field > label, .acard .field > .lbl {
   display: block; margin: 0 0 1px;
@@ -3007,6 +3011,11 @@ input, select, textarea {
   min-height: 42px;          /* date·time·select 의 내재 높이가 제각각이라 맞춘다 */
   box-sizing: border-box;
 }
+/* ★자리표시말에 **색을 준다**(2026-12-19 감사). 이 파일에 ::placeholder 규칙이 한 줄도
+   없어서 브라우저 기본(#757575)이 그대로 나왔고, 눌린 바탕(--sunk) 위에서 라이트 3.86:1 ·
+   다크 3.09:1 로 본문 최저선(4.57:1)보다도 아래였다. 본문이 쓰는 가장 흐린 글자색을
+   그대로 쓴다 — 자리표시말은 흐려야 하지만 안 보여야 하는 건 아니다. */
+input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
 /* iOS 는 date·time 을 가운데 정렬하고 제 여백을 얹는다 — 다른 칸과 나란히 서게 맞춘다.
    ★★datetime-local 을 여기 빠뜨렸다가 두 가지가 한꺼번에 났다(2026-09-03 아이폰):
      값이 칸 가운데로 밀렸고, **초점이 가면 페이지가 확대됐다.** appearance 가 살아
@@ -3170,6 +3179,15 @@ body.has-obox .fab {
      따로 노는 단추 둘이 아니라 **한 묶음**으로 읽힌다. 375px 에서 196px 이라 넉넉하다. */
   display: flex; align-items: center; gap: 8px;
 }
+/* ★데스크톱에서 떠다니는 단추가 **글에서 멀어진다**(2026-12-19 감사). 둘 다 화면
+   오른쪽 끝(right: var(--pad))에 붙는데 글은 .wrap(640px) 안에서 가운데로 모이므로,
+   1280px 화면에서는 둘 사이가 ~280px 벌어진다 — 목록을 읽던 눈이 단추를 찾으러
+   화면을 가로질러야 하고, 단추가 어느 글에 딸린 것인지도 안 보인다.
+   글의 오른쪽 가장자리에 맞춘다. 폰에서는 아무것도 안 바뀐다(640 아래로는 안 걸린다). */
+@media (min-width: 700px) {
+  .fab, .homefab { right: calc(50% - 320px + var(--pad)); }
+}
+
 .hbtn {
   appearance: none; cursor: pointer; font: inherit;
   font-size: var(--t-body); font-weight: 600; letter-spacing: -.01em;

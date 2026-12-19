@@ -193,10 +193,14 @@
     const el = $('trips');
     /* 일정 탭이 쓰는 그 말과 같은 말이다(plan.js 의 drawDays) — 두 화면이 같은 일을
        같은 문장으로 알린다. */
-    const stale = staleWhy
-      ? `<p class="note">${staleWhy === 'offline'
-          ? '연결이 없어 마지막으로 받아 둔 목록을 보여줍니다'
-          : '목록을 못 받아 마지막으로 받아 둔 것을 보여줍니다'}</p>` : '';
+    const STALE = {
+      offline: '연결이 없어 마지막으로 받아 둔 목록을 보여줍니다',
+      fail:    '목록을 못 받아 마지막으로 받아 둔 것을 보여줍니다',
+      /* 목록은 멀쩡한데 **모양만** 못 받은 경우 — retryShape 이 두 번 묻고 포기한 자리다.
+         이때 사라지는 건 세계지도·곳 수·쓴 돈이고, 목록과 날짜는 멀쩡하다. */
+      shape:   '곳 수와 쓴 돈을 못 받았습니다 — 목록과 날짜는 그대로입니다',
+    };
+    const stale = staleWhy ? `<p class="note">${STALE[staleWhy] || STALE.fail}</p>` : '';
     /* ★★못 받았으면 **판을 세우지 않는다**(2026-09-17). 아래 빈 판은 '예정 없음' 이라고
        적는데, 그건 여행이 없다는 말이지 못 받았다는 말이 아니다 — 서른여덟 여행을
        가진 사람에게 그렇게 말하면 거짓말이다.
@@ -905,7 +909,14 @@
      ★두 번까지만. 계속 안 되면 네트워크가 없는 것이고, 그때는 목록만으로도 앱은 쓸 수 있다. */
   let shapeTries = 0;
   function retryShape() {
-    if (shapeTries >= 2) return;
+    if (shapeTries >= 2) {
+      /* ★포기는 위 ★ 가 정한 것이지만, **포기했다는 말은 해야 한다**(2026-12-19 감사).
+         모양이 없으면 세계지도가 통째로 사라지고 카드에서 곳 수와 쓴 돈이 빠지는데,
+         화면은 아무 말도 안 해서 '아직 아무 데도 안 갔다' 처럼 보인다 — 목록을 못 받은
+         경우에는 진작 이렇게 알리고 있었다(render 의 stale). 같은 자리에 같은 문법으로. */
+      if (!staleWhy) { staleWhy = 'shape'; render(); }
+      return;
+    }
     shapeTries += 1;
     setTimeout(async () => {
       const again = await DB.trips.shape().catch(() => null);

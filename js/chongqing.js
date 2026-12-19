@@ -14,6 +14,32 @@
 
   /* ── 중문명 복사 ─────────────────────────────────────────────────────
      고덕지도·디디 검색창에 붙여넣거나 기사에게 보여 주려고 있다. 원본 그대로다. */
+
+  /* ★누르는 것이라고 **기계에게도 말한다**(2026-12-19 감사). 전까지는 평범한 <span> 에
+     클릭 핸들러만 걸려 있어서, 키보드로는 84곳 어디에도 닿을 수 없었고 읽어 주는
+     기계에는 그냥 글자였다. 마크업 84군데에 같은 속성을 베껴 쓰는 대신 여기서 단다 —
+     이 문서는 손으로 쓰는 글이라 속성이 늘어나면 글이 안 읽힌다. */
+  document.querySelectorAll('.zh').forEach(function (el) {
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    if (!el.title) el.title = '눌러서 복사';
+  });
+  /* ★체크표에 이름을 단다. <input type="checkbox"> 가 <label> 없이 서 있어서 읽어 주는
+     기계에는 열두 칸이 전부 이름 없는 '체크박스' 였다. 바로 옆 <b> 가 그 줄의 이름이다. */
+  document.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+    if (cb.getAttribute('aria-label') || cb.labels && cb.labels.length) return;
+    var b = cb.parentNode && cb.parentNode.querySelector('b');
+    if (b) cb.setAttribute('aria-label', b.textContent.trim());
+  });
+  /* 스페이스·엔터도 누름이다 — role=button 을 달았으면 그 약속을 지켜야 한다 */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var t = e.target && e.target.closest && e.target.closest('.zh');
+    if (!t) return;
+    e.preventDefault();
+    t.click();
+  });
+
   document.addEventListener('click', function (e) {
     var el = e.target.closest('.zh');
     if (!el) return;

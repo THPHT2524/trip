@@ -94,11 +94,28 @@
   }
 
   // ── 환율 받아 오기 ────────────────────────────────────────────────────
-  async function askSh(d) {
+  /* ★상태코드를 그대로 내보이지 않는다(2026-12-19 감사). '(404)' 는 이 계산기가
+     통째로 못 돌게 된 자리에서 **쓰는 사람이 할 수 있는 일을 하나도 안 알려 준다.**
+     갈래마다 다음 걸음이 다르다 — 404 는 주소가 틀린 것(로컬에는 /api 가 없다),
+     5xx 와 끊김은 잠시 뒤면 되는 것이라 한 번은 말없이 다시 묻는다. */
+  async function askSh(d, retried) {
     if (sh.has(d)) return sh.get(d);
-    const r = await fetch(`/api/more?at=${encodeURIComponent(d)}`);
-    const b = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(b.error || `환율을 가져오지 못했습니다 (${r.status})`);
+    const again = async () => { await new Promise(s => setTimeout(s, 900)); return askSh(d, true); };
+    let r, b;
+    try {
+      r = await fetch(`/api/more?at=${encodeURIComponent(d)}`);
+      b = await r.json().catch(() => ({}));
+    } catch (e) {
+      if (!retried) return again();
+      throw new Error('환율을 받지 못했습니다 — 연결을 확인하고 다시 눌러 주세요');
+    }
+    if (!r.ok) {
+      if (b.error) throw new Error(b.error);          // 서버가 제 말로 알려 준 것은 그대로
+      if (r.status >= 500 && !retried) return again();
+      throw new Error(r.status === 404
+        ? '이 주소에는 환율 서버가 없습니다 — 배포된 주소에서 열어 주세요'
+        : '환율을 받지 못했습니다 — 잠시 뒤 다시 눌러 주세요');
+    }
     sh.set(d, b);
     if (d === TODAY) { saved.day = TODAY; saved.on = b.on; saved.sh = b; keep(); }
     return b;
