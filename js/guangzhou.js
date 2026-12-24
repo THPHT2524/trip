@@ -378,12 +378,18 @@
   var told = false, drew = false;
   map.on('load', function () { drew = true; });
   map.on('error', function () {
-    if (told || drew) return;
+    if (told) return;
     told = true;
-    $('map').insertAdjacentHTML('beforeend',
-      '<div style="position:absolute;left:12px;bottom:12px;right:12px;padding:8px 10px;'
-      + 'background:var(--card);border:1px solid var(--line);border-radius:8px;'
-      + 'color:var(--sub);font-size:12.5px">지도 타일을 못 받았어요 — 배포 주소에서만 열립니다.</div>');
+    /* error 는 지도가 다 뜨기 **전에** 먼저 날 수 있다 — 타일 한 장이 늦으면
+       그렇다. 그래서 바로 알리지 않고 몇 초 기다렸다가, 그때도 안 떴을 때만
+       알린다. 먼저 알렸다가 지도가 뜨면 거짓말이 되기 때문이다. */
+    setTimeout(function () {
+      if (drew) return;
+      $('map').insertAdjacentHTML('beforeend',
+        '<div style="position:absolute;left:12px;bottom:12px;right:12px;padding:8px 10px;'
+        + 'background:var(--card);border:1px solid var(--line);border-radius:8px;'
+        + 'color:var(--sub);font-size:12.5px">지도 타일을 못 받았어요 — 배포 주소에서만 열립니다.</div>');
+    }, 2600);
   });
 
   /* ── 핀 ──────────────────────────────────────────────────────────────
