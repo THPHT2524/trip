@@ -349,9 +349,13 @@
   }
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
-  var told = false;
+  /* ★한 번이라도 그려진 뒤의 error 는 알리지 않는다. 이 쪽지는 '로컬에서 키가
+     막혀 지도가 아예 안 뜬다' 를 알리려는 것인데, 배포 주소에서도 타일 한 장이
+     늦으면 떠서 **거짓말**을 했다(실측). 지도가 뜬 뒤의 실패는 알릴 일이 아니다. */
+  var told = false, drew = false;
+  map.on('load', function () { drew = true; });
   map.on('error', function () {
-    if (told) return;
+    if (told || drew) return;
     told = true;
     $('map').insertAdjacentHTML('beforeend',
       '<div style="position:absolute;left:12px;bottom:12px;right:12px;padding:8px 10px;'
