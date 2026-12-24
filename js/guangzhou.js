@@ -598,10 +598,25 @@
     })();
   }
 
-  /* ★먹을 곳은 번호가 없다. 날짜에 매이지 않는 점이라 그렇다. 대신 그 항목이
-     들고 있는 **중문 이름**으로 점을 되찾는다. 한 끼에 후보가 여럿이면
-     그 점들이 다 들어오도록 범위를 잡는다 — 하나만 고르면 나머지가 화면
-     밖으로 나가 '여기 말고 저기도 있다' 가 안 보인다. */
+  /* ★따라갈 자리의 목록. 한 끼에 후보가 여럿인 항목은 **끼니 전체가 아니라
+     후보 한 집씩**을 자리로 센다. 전에는 끼니 하나를 한 자리로 보고 후보
+     네 집을 한 화면에 다 담았는데, 그러면 어느 집을 읽고 있는지와 상관없이
+     지도가 같은 그림이라 따라오는 의미가 없다. 카드 한 장이 가운데 오면
+     그 집 하나로 간다. */
+  var SPOTS = null;
+  function spots() {
+    if (SPOTS) return SPOTS;
+    SPOTS = [];
+    [].forEach.call(document.querySelectorAll('.day .it'), function (li) {
+      var o = li.querySelector('.opts');
+      if (o && o.children.length) [].push.apply(SPOTS, o.children);
+      else SPOTS.push(li);
+    });
+    return SPOTS;
+  }
+
+  /* 먹을 곳은 번호가 없다. 날짜에 매이지 않는 점이라 그렇다. 대신 그 자리가
+     들고 있는 **중문 이름**으로 점을 되찾는다. */
   function focusEat(li) {
     var lls = [], keys = {};
     [].forEach.call(li.querySelectorAll('.zh .z'), function (z) {
@@ -652,7 +667,7 @@
       var mb = mapsec.getBoundingClientRect().bottom;
       var line = mb + (innerHeight - mb) / 2;
       var best = null, bd = 1e9;
-      [].forEach.call(document.querySelectorAll('.day .it'), function (li) {
+      spots().forEach(function (li) {
         var r = li.getBoundingClientRect();
         if (!r.height) return;            // 숨어 있는 날짜는 높이가 0 이다
         var dd = Math.abs(r.top + r.height / 2 - line);
