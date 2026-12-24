@@ -701,8 +701,12 @@
     return m ? m[1] : null;
   })();
 
+  /* ★열자마자 한 번, 그리고 화면에 올라오며 또 한 번 — 둘이 겹쳐 같은 글을
+     두 번 받았다(실측). 10초 안에는 다시 묻지 않는다. */
+  var askedAt = 0;
   function checkNew() {
-    if (!MYV) return;
+    if (!MYV || Date.now() - askedAt < 10000) return;
+    askedAt = Date.now();
     fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.text() : null; })
       .then(function (t) {
