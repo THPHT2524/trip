@@ -481,5 +481,26 @@
   [].forEach.call(document.querySelectorAll('.mapbar button'), function (btn) {
     btn.addEventListener('click', function () { show(btn.dataset.day); });
   });
+
+  /* ── 날짜 탭과 지도를 함께 움직인다 ────────────────────────────────
+     지도는 제 섹션(#mapsec)에 있어 날짜 탭에서도 뜬다. 탭만 바뀌고 지도가
+     '전체' 로 남으면 네 날의 선이 겹쳐 무엇이 오늘 길인지 읽을 수가 없다.
+     숨어 있는 동안 컨테이너가 0px 라, 보이자마자 resize 를 한 번 해야
+     fitBounds 가 제 크기로 다시 잡힌다. */
+  var TAB = { 't-d25': 'fri', 't-d26': 'sat', 't-d27': 'sun', 't-d28': 'mon', 't-all': 'all' };
+  Object.keys(TAB).forEach(function (id) {
+    var r = document.getElementById(id);
+    if (!r) return;
+    r.addEventListener('change', function () {
+      if (!r.checked) return;
+      requestAnimationFrame(function () {
+        map.resize();
+        show(TAB[id]);
+        [].forEach.call(document.querySelectorAll('.mapbar button'), function (x) {
+          x.classList.toggle('on', x.dataset.day === TAB[id]);
+        });
+      });
+    });
+  });
   show('all');
 })();
