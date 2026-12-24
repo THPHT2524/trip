@@ -1,0 +1,345 @@
+/* guangzhou.js — 광저우 3박4일 동선 지도 + 고덕 앱 열기.
+   ─────────────────────────────────────────────────────────────────────────
+   ★이 파일은 js/chongqing.js 의 동생이다. 지도 스택(MapLibre + MapTiler)·핀·
+     동선 선·날짜 고르기는 거기서 그대로 가져왔다 — 두 문서가 같은 손놀림으로
+     읽히는 편이 낫고, 고칠 일이 생기면 둘을 같이 고친다.
+   ★다른 점은 둘이다: ①이 문서는 밝은 테마라 지도 스타일을 테마에 맞춘다
+     ②고덕 앱을 **좌표로** 연다(아래 GCJ-02 주석). */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ── 좌표계 ───────────────────────────────────────────────────────────
+     ★★여기 적힌 좌표는 전부 **WGS-84**다(OSM 에서 받았다, 2026-12-24 조회).
+       지도 타일도 WGS-84 라 그대로 그리면 맞다.
+     ⚠ 그런데 **고덕은 GCJ-02** 다. 같은 수를 고덕에 그대로 주면 핀이 400~600m
+       밀린다 — 조용히 틀려서 '길 건너편이네' 하고 넘어가게 된다.
+       고덕 URI 에 dev=1(=WGS 를 알아서 변환) 이 있다고들 하는데, 찾아본 글마다
+       0/1 의 뜻이 엇갈렸다. 남의 해석에 기대지 않고 **여기서 변환해서 dev=0**
+       (이미 고덕 좌표다)로 준다. 틀릴 자리를 하나 줄인다. */
+  var PI = 3.1415926535897932384626, A = 6378245.0, EE = 0.00669342162296594323;
+  function tLat(x, y) {
+    var r = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    r += (20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2 / 3;
+    r += (20 * Math.sin(y * PI) + 40 * Math.sin(y / 3 * PI)) * 2 / 3;
+    r += (160 * Math.sin(y / 12 * PI) + 320 * Math.sin(y * PI / 30)) * 2 / 3;
+    return r;
+  }
+  function tLon(x, y) {
+    var r = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    r += (20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2 / 3;
+    r += (20 * Math.sin(x * PI) + 40 * Math.sin(x / 3 * PI)) * 2 / 3;
+    r += (150 * Math.sin(x / 12 * PI) + 300 * Math.sin(x / 30 * PI)) * 2 / 3;
+    return r;
+  }
+  /* 중국 밖이면 변환하지 않는다 — GCJ-02 는 중국 경내에만 적용된다.
+     ⚠ 이 네모는 **성기다**. 표준 알고리즘이 쓰는 대략적 경계라 한국·일본 서쪽이
+       안에 들어온다(서울을 넣으면 600m 옮겨 준다). 이 파일의 좌표는 전부 광저우라
+       문제가 없지만, 인천 같은 한국 좌표를 여기 넣을 일이 생기면 그때는 변환을
+       타지 않게 따로 빼야 한다. */
+  function outOfChina(lon, lat) { return !(lon > 73.66 && lon < 135.05 && lat > 3.86 && lat < 53.55); }
+  function wgs2gcj(lon, lat) {
+    if (outOfChina(lon, lat)) return [lon, lat];
+    var dLat = tLat(lon - 105.0, lat - 35.0), dLon = tLon(lon - 105.0, lat - 35.0);
+    var rLat = lat / 180.0 * PI, m = Math.sin(rLat);
+    m = 1 - EE * m * m;
+    var sq = Math.sqrt(m);
+    dLat = (dLat * 180.0) / ((A * (1 - EE)) / (m * sq) * PI);
+    dLon = (dLon * 180.0) / (A / sq * Math.cos(rLat) * PI);
+    return [lon + dLon, lat + dLat];
+  }
+
+  /* ── 고덕 열기 ────────────────────────────────────────────────────────
+     ★★원래 이 문서의 '지도' 단추는 uri.amap.com/search?keyword=… 였는데 **앱이
+       안 열렸다**. 두 가지가 겹쳤다: ①그 주소에 callnative 가 없어 웹페이지만
+       떴고 ②keyword 검색이라 같은 이름이 여럿이면 엉뚱한 곳을 집었다.
+     ★그래서 순서를 이렇게 둔다:
+         1) 앱 스킴을 먼저 쏜다(iosamap:// · androidamap://) — 설치돼 있으면 바로 연다
+         2) 1.2초 뒤에도 이 페이지가 살아 있으면 못 연 것이다 → uri.amap.com/marker
+            (callnative=1 을 달아 두면 고덕 웹이 한 번 더 앱을 부른다)
+       떠난 탭은 pagehide 가 뜨므로 그때 폴백을 취소한다 — 돌아왔을 때 웹이
+       덧열리는 꼴을 막는다.
+     ⚠ 위챗·알리페이 안의 브라우저는 커스텀 스킴을 막는다. 그 경우 1.2초 뒤
+       웹으로 떨어지는데, 그게 이 구조에서 할 수 있는 최선이다. 중문명을 길게
+       눌러 복사하는 길은 그대로 남아 있다(아래 .z 복사). */
+  var UA = navigator.userAgent || '';
+  var IOS = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  var AND = /Android/.test(UA);
+  function amapOpen(name, ll) {
+    var q = encodeURIComponent(name || '');
+    var web, app = '';
+    if (ll) {
+      var g = wgs2gcj(ll[0], ll[1]);          // ★WGS→GCJ. 이 줄을 빼면 수백 m 밀린다
+      var lon = g[0].toFixed(6), lat = g[1].toFixed(6);
+      /* dev=0 = '넘기는 좌표가 이미 고덕 것' — 위에서 변환했으므로 0 이 맞다 */
+      if (IOS) app = 'iosamap://viewMap?sourceApplication=trip&poiname=' + q + '&lat=' + lat + '&lon=' + lon + '&dev=0';
+      else if (AND) app = 'androidamap://viewMap?sourceApplication=trip&poiname=' + q + '&lat=' + lat + '&lon=' + lon + '&dev=0';
+      web = 'https://uri.amap.com/marker?position=' + lon + ',' + lat
+          + '&name=' + q + '&src=trip&coordinate=gaode&callnative=1';
+    } else {
+      /* 좌표를 모르는 자리(식당 후보 등)는 이름으로 찾는다 — 도시를 붙여 범위를 좁힌다 */
+      if (IOS) app = 'iosamap://poi?sourceApplication=trip&keywords=' + q;
+      else if (AND) app = 'androidamap://poi?sourceApplication=trip&keywords=' + q;
+      web = 'https://uri.amap.com/search?keyword=' + q + '&city=' + encodeURIComponent('广州') + '&callnative=1';
+    }
+    if (!app) { location.href = web; return; }         // 데스크톱이면 웹으로 바로
+    var done = false;
+    var off = function () { done = true; };
+    addEventListener('pagehide', off, { once: true });
+    addEventListener('blur', off, { once: true });
+    setTimeout(function () {
+      removeEventListener('pagehide', off); removeEventListener('blur', off);
+      if (!done && !document.hidden) location.href = web;
+    }, 1200);
+    location.href = app;
+  }
+
+  /* 문서의 '지도' 링크를 통째로 가로챈다 — 마크업 40여 군데를 베껴 고치지 않는다.
+     좌표를 아는 곳은 같은 줄의 중문명(.z)으로 찾아 좌표로 연다. */
+  var BYZH = {};
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.zh a[href*="amap.com"]');
+    if (!a) return;
+    e.preventDefault();
+    var box = a.closest('.zh');
+    var z = box && box.querySelector('.z');
+    var name = z ? z.textContent.trim() : '';
+    amapOpen(name, BYZH[name] || null);
+  });
+
+  /* ── 중문명 복사 ──────────────────────────────────────────────────────
+     ★문서는 '중문명을 복사해 디디에 붙여넣으라' 고 안내하는데 **복사하는 코드가
+       없었다**. user-select:all 에 기대어 길게 눌러 고르게 둔 것인데, iOS 에서는
+       선택 손잡이가 먼저 떠서 두세 번 더듬게 된다. 한 번 눌러 복사되게 한다.
+     ★clipboard API 는 https 와 localhost 에서만 산다. 막히면 옛 방식(execCommand)
+       으로 내려가고, 그것마저 안 되면 **글자를 골라 둔다** — 길게 눌러 복사하던
+       원래 길이 그대로 남으므로 막다른 곳이 없다. */
+  function flash(el) {
+    el.classList.add('copied');
+    setTimeout(function () { el.classList.remove('copied'); }, 1300);
+  }
+  function selectText(el) {
+    try {
+      var r = document.createRange(); r.selectNodeContents(el);
+      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    } catch (e) { /* 고르는 것조차 막히면 그냥 둔다 */ }
+  }
+  function copyZh(el) {
+    var t = el.textContent.replace(/\s*복사됨\s*$/, '').trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { flash(el); }, function () { selectText(el); });
+      return;
+    }
+    selectText(el);
+    try { if (document.execCommand('copy')) flash(el); } catch (e) { /* 선택은 남는다 */ }
+  }
+  document.addEventListener('click', function (e) {
+    var z = e.target.closest && e.target.closest('.z');
+    if (z) copyZh(z);
+  });
+  /* 눌러서 쓰는 것이면 키보드로도 닿아야 한다 — 마크업 70여 곳을 베껴 고치지 않고
+     여기서 한 번에 입힌다(충칭에서 쓴 방법과 같다). */
+  [].forEach.call(document.querySelectorAll('.z'), function (z) {
+    z.setAttribute('role', 'button');
+    z.setAttribute('tabindex', '0');
+    z.setAttribute('title', '눌러서 복사');
+    z.addEventListener('keydown', function (ev) {
+      if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); copyZh(z); }
+    });
+  });
+
+  /* ── 동선 ─────────────────────────────────────────────────────────────
+     ★★좌표는 **[경도, 위도]** 다(MapLibre 순서). 뒤집으면 핀이 전부 인도양에 선다.
+     ★far = 공항. 동선 선과 '전체' 화면 맞춤에서 뺀다 — 바이윈공항은 시내에서
+       북으로 30km 라, 넣으면 시내 핀이 한 점으로 뭉친다(충칭에서 그렇게 됐었다).
+     ★opt = 둘 중 고르는 곳. 선에서 뺀다.
+     ⚠ **핀을 못 찍은 곳이 둘 있다.** 大塘招工桥(27일 09:00)와 OneM 当代艺术中心
+       (27일 11:20)은 OSM 에 노드가 없다. 가까운 지하철역이나 옆 건물을 찍어
+       '여기쯤' 하고 둘 수도 있었지만, 그 둘은 **그 자리에 가는 것 자체가 목적**인
+       곳이라(돌다리 풍경·계단) 몇백 m 어긋난 핀이 오히려 해가 된다. 일정 글에는
+       그대로 있고 지도에만 없다 — 중문명을 길게 눌러 고덕에 붙여넣으면 된다. */
+  /* 날짜 색은 이 문서의 세계에서 가져왔다 — 홍면화(광저우 시화)의 주홍, 월극 의상의
+     자주, 주강의 물빛, 공원의 초록. 단추의 점과 핀이 같은 색이라 '이 색이 그날' 이
+     설명 없이 읽힌다.
+     ★밝은 지도와 어두운 지도에서 쓰는 색이 다르다 — 어두운 타일 위에 진한 색을
+       올리면 핀이 바탕에 먹힌다. 밝은 쪽은 진하게, 어두운 쪽은 밝게 간다. */
+  var DARK = matchMedia('(prefers-color-scheme: dark)').matches;
+  var C = DARK
+    ? { fri: '#ff8a5c', sat: '#cf90e4', sun: '#4cc5f0', mon: '#6fd4a2' }
+    : { fri: '#e8542f', sat: '#9b4f96', sun: '#0d8ab5', mon: '#1f8a5b' };
+  var PINK = DARK ? '#17132a' : '#fff';     // 핀 글자 — 바탕색의 반대쪽
+  var AIR = [113.30181, 23.39824];            // 바이윈공항 T2
+  var P = {
+    fri: [
+      { n: '✈', t: '00:05', name: '바이윈공항 T2 도착', cn: '广州白云国际机场T2 · 디디로 숙소까지 40~50분', ll: AIR, zh: '广州白云国际机场T2', far: 1 },
+      { n: '1', t: '10:30', name: '천자츠 (외관)', cn: '陈家祠 · 벽돌 조각 20분 · 안은 10위안, 위챗 예약만', ll: [113.24013, 23.12983], zh: '陈家祠' },
+      { n: '2', t: '12:10', name: '샹샤주 보행가', cn: '上下九步行街', ll: [113.24396, 23.11834], zh: '上下九步行街' },
+      { n: '3', t: '12:40', name: '융칭팡', cn: '永庆坊', ll: [113.2329, 23.1175], zh: '永庆坊' },
+      { n: '4', t: '', name: '리샤오룽 쭈쥐', cn: '李小龙祖居 · 이소룡 생가', ll: [113.23175, 23.11794], zh: '李小龙祖居' },
+      { n: '5', t: '', name: '웨쥐예술박물관', cn: '粤剧艺术博物馆', ll: [113.23299, 23.11817], zh: '粤剧艺术博物馆' },
+      { n: '6', t: '', name: '리즈완융', cn: '荔枝湾涌 · 여지만', ll: [113.22726, 23.12176], zh: '荔枝湾涌' },
+      { n: '7', t: '14:15', name: '샤멘다오', cn: '沙面岛 · 사면도', ll: [113.23931, 23.10947], zh: '沙面岛' },
+      { n: '8', t: '15:15', name: '바이어탄 완샹청', cn: '白鹅潭万象城', ll: [113.23082, 23.10548], zh: '白鹅潭万象城' },
+      { n: '9', t: '16:30', name: '쥐룽완 타이구리', cn: '聚龙湾太古里', ll: [113.24116, 23.09343], zh: '聚龙湾太古里' },
+      { n: '10', t: '17:20', name: '타이구창 부두', cn: '太古仓码头 · 일몰 17:48', ll: [113.24757, 23.08942], zh: '太古仓码头' },
+      { n: '11', t: '18:45', name: '다포쓰', cn: '大佛寺 · 대불사', ll: [113.26265, 23.12493], zh: '大佛寺' },
+      { n: '12', t: '20:30', name: '베이징루 · 첸녠구다오', cn: '北京路步行街 · 천년고도 유리바닥', ll: [113.26386, 23.1235], zh: '北京路步行街' },
+    ],
+    sat: [
+      { n: '1', t: '08:00', name: '류룽쓰', cn: '六榕寺 · 육용사', ll: [113.25454, 23.13047], zh: '六榕寺' },
+      { n: '2', t: '08:40', name: '광샤오쓰', cn: '光孝寺 · 광효사', ll: [113.25119, 23.13192], zh: '光孝寺' },
+      { n: '3', t: '09:20', name: '웨슈공원 우양석상', cn: '五羊石像 · 越秀公园', ll: [113.2575, 23.14069], zh: '越秀公园五羊石像' },
+      { n: '4', t: '', name: '전하이러우', cn: '镇海楼 · 광저우박물관', ll: [113.26028, 23.1406], zh: '镇海楼' },
+      { n: '5', t: '10:30', name: '난웨왕박물원 왕묘', cn: '南越王博物院王墓展区', ll: [113.25563, 23.14069], zh: '南越王博物院王墓展区' },
+      { n: '6', t: '11:30', name: '류화후공원 백궁', cn: '流花湖公园', ll: [113.24455, 23.13947], zh: '流花湖公园' },
+      { n: '7', t: '12:00', name: '짠시루', cn: '站西路 · 참서로', ll: [113.23772, 23.15114], zh: '站西路' },
+      { n: '8', t: '14:30', name: '스스성신다자오탕', cn: '石室圣心大教堂 · 외관·광장', ll: [113.25473, 23.1174], zh: '石室圣心大教堂' },
+      /* 일정은 '이더루 → 하이주광장 → 옌장시루' 구간이다. 셋을 다 찍으면 한 블록에
+         핀 셋이 겹치므로 **가운데(하이주광장)** 하나로 둔다 — 걸어서 지나는 길이다. */
+      { n: '9', t: '', name: '이더루 → 하이주광장 → 옌장시루', cn: '一德路 · 海珠广场 · 沿江西路 (가운데 광장에 찍었다)', ll: [113.26033, 23.11696], zh: '沿江西路' },
+      { n: '10', t: '16:15', name: '둥산커우', cn: '东山口 · 붉은 벽돌 골목', ll: [113.29109, 23.12709], zh: '东山口' },
+      /* 12호 건물이 OSM 에 없다 — **휼고원로(恤孤院路) 길** 좌표다(2026-12-24 조회).
+         없는 핀을 지어내느니 '그 길' 이라고 적고 길에 찍는다(충칭에서 쓴 방법). */
+      { n: '11', t: '', name: '임시정부 옛터 (휼고원로 12호)', cn: '恤孤院路12号 · 핀은 12호가 아니라 그 길이다', ll: [113.29136, 23.12261], zh: '恤孤院路12号' },
+      { n: '12', t: '17:20', name: '얼사다오 강변 잔디밭', cn: '二沙岛 · 이사도', ll: [113.29807, 23.11261], zh: '二沙岛' },
+    ],
+    sun: [
+      { n: '1', t: '09:40', name: 'TIT 촹이위안', cn: 'T.I.T创意园 · 옛 방직공장', ll: [113.31975, 23.10113], zh: 'T.I.T创意园' },
+      /* 트램 '광저우타워역' 노드가 따로 없어 **광저우타워** 를 찍었다(바로 옆이다) */
+      { n: '2', t: '10:30', name: '하이주 트램 (광저우타워역)', cn: '海珠有轨电车广州塔站 · 핀은 타워 · 2위안', ll: [113.31915, 23.10901], zh: '海珠有轨电车广州塔站' },
+      { n: '3', t: '10:50', name: '주장 파티', cn: '珠江琶醍 · 강변 맥주거리', ll: [113.33423, 23.11043], zh: '珠江琶醍' },
+      { n: '4', t: '13:30', name: '톈허청 · 톈환광장', cn: '天河城 · 天环广场', ll: [113.31726, 23.13505], zh: '天河城' },
+      { n: '5', t: '', name: '(선택) 정자 극지해양세계', cn: '正佳极地海洋世界', ll: [113.32071, 23.13467], zh: '正佳极地海洋世界', opt: 1 },
+      { n: '6', t: '16:00', name: '광둥성박물관 · 다쥐위안', cn: '广东省博物馆 · 广州大剧院', ll: [113.32142, 23.1174], zh: '广东省博物馆' },
+      /* 16:35 산책과 19:50 음악분수가 같은 광장이다 — 핀 하나에 둘 다 적는다 */
+      { n: '7', t: '16:35', name: '화청광장 → 하이신사', cn: '花城广场 · 海心沙 · 19:50 음악분수도 여기', ll: [113.31898, 23.12253], zh: '花城广场' },
+      { n: '8', t: '17:10', name: '하이신차오', cn: '海心桥 · 해심교 · 일몰 17:49', ll: [113.31354, 23.1111], zh: '海心桥' },
+    ],
+    mon: [
+      { n: '1', t: '09:00', name: '(선택) 얼사다오', cn: '二沙岛 · 느긋한 아침', ll: [113.29807, 23.11261], zh: '二沙岛', opt: 1 },
+      { n: '2', t: '10:30', name: '베이징루 낮 산책', cn: '北京路步行街', ll: [113.26386, 23.1235], zh: '北京路步行街' },
+      { n: '✈', t: '13:00', name: '바이윈공항 T2 → 17:30 CZ339', cn: '广州白云国际机场T2航站楼 · 수속 마감 16:45', ll: AIR, zh: '广州白云国际机场T2航站楼', far: 1 },
+    ],
+  };
+  var DAYS = ['fri', 'sat', 'sun', 'mon'];
+  DAYS.forEach(function (d) { P[d].forEach(function (p) { if (p.zh) BYZH[p.zh] = p.ll; }); });
+
+  if (!$('map')) return;
+  var note = function (msg) { $('map').innerHTML = '<div style="padding:20px;color:var(--sub)">' + msg + '</div>'; };
+  var MT = (typeof MAPTILER_KEY === 'string' && MAPTILER_KEY) ? MAPTILER_KEY : '';
+  if (!MT) { note('지도 키가 없습니다 — js/map-config.js 를 확인하세요.'); return; }
+  if (typeof maplibregl === 'undefined') { note('지도를 불러오지 못했어요. 인터넷 연결을 확인하세요.'); return; }
+
+  var map;
+  try {
+    maplibregl.setWorkerUrl('/js/vendor/maplibre-gl-csp-worker-5.24.0.js');
+    /* 이 문서는 밝은 테마가 기본이고 기기 설정을 따라간다 — 지도도 따라가게 둔다.
+       streets 를 고른 것은 **골목과 지명이 필요**해서다(충칭과 같은 이유). */
+    map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://api.maptiler.com/maps/streets-v2' + (DARK ? '-dark' : '') + '/style.json?key=' + MT,
+      center: [113.265, 23.123], zoom: 12,
+      attributionControl: false,
+      scrollZoom: false,                    // 긴 페이지 안이다 — 굴리면 페이지가 내려가야 한다
+      dragRotate: false, touchPitch: false,
+      localIdeographFontFamily: "'PingFang SC','Microsoft YaHei','Noto Sans SC','Apple SD Gothic Neo','Noto Sans KR',sans-serif",
+    });
+  } catch (e) {
+    note('이 브라우저에서 지도를 열지 못했습니다 (WebGL 미지원).');
+    return;
+  }
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+  var told = false;
+  map.on('error', function () {
+    if (told) return;
+    told = true;
+    $('map').insertAdjacentHTML('beforeend',
+      '<div style="position:absolute;left:12px;bottom:12px;right:12px;padding:8px 10px;'
+      + 'background:var(--card);border:1px solid var(--line);border-radius:8px;'
+      + 'color:var(--sub);font-size:12.5px">지도 타일을 못 받았어요 — 배포 주소에서만 열립니다.</div>');
+  });
+
+  /* ── 핀 ──────────────────────────────────────────────────────────────
+     팝업 안에 '고덕으로 열기' 를 둔다 — 지도를 보다가 바로 길찾기로 넘어가는 자리다. */
+  var markers = {};
+  DAYS.forEach(function (d) {
+    markers[d] = P[d].map(function (p) {
+      var el = document.createElement('div');
+      el.className = 'pin' + (p.opt ? ' opt' : '');
+      el.style.background = C[d];
+      el.style.color = PINK;
+      el.textContent = p.n;
+      var html = '<b>' + (p.t ? p.t + ' · ' : '') + p.name + '</b><br>' + p.cn
+        + '<br><a href="#" class="amap" data-zh="' + p.zh + '">고덕으로 열기 →</a>';
+      var pop = new maplibregl.Popup({ offset: 16, maxWidth: '260px' }).setHTML(html);
+      return new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat(p.ll).setPopup(pop).addTo(map);
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.amap');
+    if (!a) return;
+    e.preventDefault();
+    var zh = a.dataset.zh;
+    amapOpen(zh, BYZH[zh] || null);
+  });
+
+  /* ── 선 ──────────────────────────────────────────────────────────────
+     ★스타일이 준비된 뒤에 얹는다. map.isStyleLoaded() 는 쓰지 않는다 — MapTiler
+       스타일에 영원히 로드되지 않는 소스가 있어 늘 false 다(js/map.js 주석). */
+  function lineOf(d) {
+    var out = [];
+    P[d].forEach(function (p) { if (!p.opt && !p.far) out.push(p.ll); });
+    return out;
+  }
+  map.on('style.load', function () {
+    DAYS.forEach(function (d) {
+      map.addSource('r-' + d, {
+        type: 'geojson',
+        data: { type: 'Feature', geometry: { type: 'LineString', coordinates: lineOf(d) } },
+      });
+      map.addLayer({
+        id: 'r-' + d, type: 'line', source: 'r-' + d,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': C[d], 'line-width': 3, 'line-opacity': 0.8 },
+      });
+    });
+    show(cur);
+  });
+  /* ★타일을 못 받으면 style.load 가 오지 않는다(키가 배포 주소에 묶여 있어 로컬이
+     그렇다). 그때도 판은 떠 있으므로 idle 에서 한 번 더 맞춰 둔다 — 안 그러면
+     컨테이너 크기가 잡히기 전의 fitBounds 가 그대로 남아 핀이 가장자리에서 잘린다. */
+  map.once('idle', function () {
+    show(cur);
+  });
+
+  /* ── 날짜 고르기 ─────────────────────────────────────────────────────
+     '전체' 는 시내만 담고, '공항 포함' 이 바이윈공항까지 넣어 줌을 뺀다. */
+  var cur = 'all';
+  function show(day) {
+    cur = day;
+    DAYS.forEach(function (d) {
+      var on = (day === 'all' || day === 'wide' || day === d);
+      markers[d].forEach(function (m) { m.getElement().style.display = on ? '' : 'none'; });
+      if (map.getLayer('r-' + d)) map.setLayoutProperty('r-' + d, 'visibility', on ? 'visible' : 'none');
+    });
+    var pts = [];
+    if (day === 'wide') DAYS.forEach(function (d) { P[d].forEach(function (p) { pts.push(p.ll); }); });
+    else if (day === 'all') DAYS.forEach(function (d) { pts = pts.concat(lineOf(d)); });
+    else pts = lineOf(day).length ? lineOf(day) : P[day].map(function (p) { return p.ll; });
+    var b = new maplibregl.LngLatBounds();
+    pts.forEach(function (ll) { b.extend(ll); });
+    /* 핀은 27px 짜리 원이고 좌표는 그 **가운데**다 — 여백이 반지름보다 좁으면
+       가장자리 핀이 반만 보인다. 좁은 화면일수록 비율이 아프므로 조금 더 준다. */
+    var pad = innerWidth < 520 ? 44 : 56;
+    if (!b.isEmpty()) map.fitBounds(b, { padding: pad, maxZoom: 15, duration: 400 });
+    [].forEach.call(document.querySelectorAll('.mapbar button'), function (x) {
+      x.classList.toggle('on', x.dataset.day === day);
+      x.setAttribute('aria-pressed', String(x.dataset.day === day));
+    });
+  }
+  [].forEach.call(document.querySelectorAll('.mapbar button'), function (btn) {
+    btn.addEventListener('click', function () { show(btn.dataset.day); });
+  });
+  show('all');
+})();

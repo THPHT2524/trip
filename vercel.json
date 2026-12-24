@@ -3,6 +3,7 @@
   "rewrites": [
     { "source": "/themore", "destination": "/themore.html" },
     { "source": "/chongqing", "destination": "/chongqing.html" },
+    { "source": "/guangzhou", "destination": "/guangzhou.html" },
     { "source": "/t/:id", "destination": "/index.html" },
     { "source": "/t/:id/:tab", "destination": "/index.html" }
   ],
@@ -42,6 +43,10 @@
     },
     {
       "source": "/chongqing",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+    },
+    {
+      "source": "/guangzhou",
       "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
     },
     {
