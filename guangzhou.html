@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>花城 광저우 3박 4일 (2026.12.24 ~ 12.28)</title>
 <link rel="stylesheet" href="/css/maplibre-gl-5.24.0.css">
-<link rel="stylesheet" href="/css/webfonts.css?v=606">
+<link rel="stylesheet" href="/css/webfonts.css?v=607">
 <style>
 /* ═══════════════════════════════════════════════════════════════════
    花城 — 광저우는 꽃의 도시고 그 시화가 목면(木棉)이다.
@@ -159,28 +159,29 @@ section{margin:0 0 20px}
      제 반만큼 당기고, 바탕색으로 가지를 가려 꽃이 앞에 선다.
    ★시각을 왼쪽 칸에 세우면 폰에서 본문이 좁아진다. 본문 위로 올린다. */
 .tl{position:relative;margin-left:2px}
-.tl::before{content:"";position:absolute;left:11px;top:14px;bottom:18px;width:1.5px;background:var(--branch)}
-.it{display:block;padding:9px 0 9px 40px;position:relative}
+.tl::before{content:"";position:absolute;left:14px;top:16px;bottom:18px;width:1.5px;background:var(--branch)}
+.it{display:block;padding:9px 0 9px 44px;position:relative}
 .it time{display:block;font-family:var(--mono);font-size:12.5px;font-weight:600;
   color:var(--red);letter-spacing:.04em;font-variant-numeric:tabular-nums;line-height:1.5}
-.it::before{content:"";position:absolute;left:0;top:11px;width:23px;height:23px;
+.it::before{content:"";position:absolute;left:0;top:9px;width:29px;height:29px;
   background:var(--sub);-webkit-mask:var(--bud) center/contain no-repeat;mask:var(--bud) center/contain no-repeat}
-/* ★번호는 **지도 핀과 같은 번호**다 — 본문의 7 과 지도의 ⑦ 이 같은 곳이다.
-   그래서 시각 앞에 세운다: 눈이 가장 먼저 닿는 자리이고, 지도를 보다 글로
-   돌아올 때 찾는 것이 번호이기 때문이다. 핀이 없는 끼니·간식에는 번호가
-   없다 — 없는 것이 '지도에서 찾지 말라' 는 뜻이 된다.
-   (받침은 걷어냈다. 꽃이 불투명해서 가지가 꽃잎 틈으로만 비치는데,
-    가지에 핀 꽃이 원래 그렇다.) */
-.it[data-n] time{padding-left:25px}
-.it[data-n]::after{content:attr(data-n);position:absolute;left:40px;top:11px;
-  width:19px;text-align:right;
-  font-family:var(--mono);font-size:12.5px;font-weight:600;line-height:1.5;
-  color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+/* ★번호는 **지도 핀과 같은 번호**다 — 글의 7 과 지도의 ⑦ 이 같은 곳이다.
+   처음엔 시각 앞에 작은 회색 숫자로 뒀는데, 무엇을 가리키는 숫자인지
+   읽히지 않고 시각과 엉겼다. 꽃 **안**으로 넣는다 — 지도 핀과 같은 크기,
+   같은 자리, 같은 숫자라 둘이 한 쌍이라는 걸 설명 없이 안다.
+   핀이 없는 끼니·간식에는 번호가 없다. 없는 것이 '지도에서 찾지 말라' 는
+   뜻이 된다. */
+.it.key[data-n]::after{left:-2px;top:7px;width:33px;height:33px;font-size:12.5px}
+.it[data-n]::after{content:attr(data-n);position:absolute;left:0;top:9px;
+  width:29px;height:29px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:11.5px;font-weight:600;line-height:1;
+  color:#fff;font-variant-numeric:tabular-nums;letter-spacing:0;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none}
 .it.see::before{background:var(--red);-webkit-mask-image:var(--bloom);mask-image:var(--bloom)}
 .it.eat::before{background:var(--amber);-webkit-mask-image:var(--fruit);mask-image:var(--fruit)}
 .it.opt::before{background:var(--branch)}
 .it.key::before{background:var(--red);-webkit-mask-image:var(--bloom);mask-image:var(--bloom);
-  width:27px;height:27px;left:-2px;top:9px;filter:drop-shadow(0 1px 4px color-mix(in srgb,var(--red) 45%,transparent))}
+  width:33px;height:33px;left:-2px;top:7px;filter:drop-shadow(0 1px 4px color-mix(in srgb,var(--red) 45%,transparent))}
 .bd h3{font-family:var(--serif);font-weight:700;font-size:19.5px;line-height:1.3;
   letter-spacing:-.025em;margin-top:3px;text-wrap:balance}
 .bd h3 small{font-family:var(--sans);font-size:12.5px;color:var(--sub);font-weight:400;
@@ -211,8 +212,8 @@ section{margin:0 0 20px}
 .fee.mixed::after{content:" · 엇갈림"}
 
 /* 걸음 — 가지의 마디 */
-.mv{padding-left:40px;margin:0 0 2px;position:relative}
-.mv::before{content:"";position:absolute;left:10px;top:50%;width:11px;height:1.5px;background:var(--branch);opacity:.75}
+.mv{padding-left:44px;margin:0 0 2px;position:relative}
+.mv::before{content:"";position:absolute;left:13px;top:50%;width:12px;height:1.5px;background:var(--branch);opacity:.75}
 .mv span{display:inline-block;font-size:12px;color:var(--dim);letter-spacing:.01em;
   font-variant-numeric:tabular-nums}
 
@@ -262,12 +263,12 @@ section{margin:0 0 20px}
 footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 
 @media(min-width:720px){
-  .it{padding-left:46px}
-  .it::before{left:3px}
-  .it::after{left:7px}
-  .tl::before{left:14px}
-  .mv{padding-left:46px}
-  .mv::before{left:13px}
+  .it{padding-left:50px}
+  .it::before,.it[data-n]::after{left:4px}
+  .it.key::before{left:2px}
+  .tl::before{left:18px}
+  .mv{padding-left:50px}
+  .mv::before{left:17px}
 }
 @media print{nav{display:none}.day{break-inside:avoid-page}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -451,6 +452,6 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=606"></script>
-<script src="/js/guangzhou.js?v=606"></script>
+<script src="/js/map-config.js?v=607"></script>
+<script src="/js/guangzhou.js?v=607"></script>
 </body></html>
