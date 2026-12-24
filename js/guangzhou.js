@@ -556,7 +556,10 @@
   var SEC2DAY = { d25: 'fri', d26: 'sat', d27: 'sun', d28: 'mon' };
   var navEl = document.querySelector('nav');
   var NAVH = navEl ? Math.round(navEl.getBoundingClientRect().height) : 66;
-  var stuck = false, cur = null;
+  /* ★이름을 curSpot 으로 둔다. 처음에 cur 라고 했다가 **날짜를 담고 있던**
+     위쪽의 cur 를 덮어썼고, show(cur) 가 날짜 대신 null 을 받아 지도가
+     통째로 터졌다(콘솔에 lineOf 에러). 같은 함수 안이라 var 가 하나로 합쳐진다. */
+  var stuck = false, curSpot = null;
   document.documentElement.style.setProperty('--navh', NAVH + 'px');
 
   if (mapsec && 'IntersectionObserver' in window) {
@@ -573,7 +576,7 @@
       if (s === stuck) return;
       stuck = s;
       mapsec.classList.toggle('stuck', stuck);
-      if (!stuck) { clearNow(); cur = null; }
+      if (!stuck) { clearNow(); curSpot = null; }
     }, { rootMargin: '-' + NAVH + 'px 0px 0px 0px' }).observe(sent);
   }
 
@@ -654,8 +657,8 @@
       var dd = Math.abs(r.top + r.height / 2 - line);
       if (dd < bd) { bd = dd; best = li; }
     });
-    if (!best || best === cur) return;
-    cur = best;
+    if (!best || best === curSpot) return;
+    curSpot = best;
     if (best.hasAttribute('data-n')) focusOn(best);
     else focusEat(best);
   }
