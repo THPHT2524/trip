@@ -271,7 +271,13 @@
       el.textContent = p.n;
       var html = '<b>' + (p.t ? p.t + ' · ' : '') + p.name + '</b><br>' + p.cn
         + '<br><a href="#" class="amap" data-zh="' + p.zh + '">고덕으로 열기 →</a>';
-      var pop = new maplibregl.Popup({ offset: 16, maxWidth: '260px' }).setHTML(html);
+      var pop = new maplibregl.Popup({ offset: 16, maxWidth: 'min(272px,76vw)' }).setHTML(html);
+      /* ★가장자리 핀을 누르면 쪽지가 판 밖으로 잘려 나갔다(오른쪽 끝 핀에서 글자가
+         끊겼다). 누른 핀을 가운데로 데려오되 **조금 아래**에 둔다 — 쪽지는 핀 위에
+         뜨므로 그 자리를 비워 주는 것이다. */
+      el.addEventListener('click', function () {
+        map.easeTo({ center: p.ll, offset: [0, 72], duration: 320 });
+      });
       return new maplibregl.Marker({ element: el, anchor: 'center' })
         .setLngLat(p.ll).setPopup(pop).addTo(map);
     });

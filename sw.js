@@ -20,7 +20,7 @@
      통째로 안 뜬다 — 이 서비스워커를 둔 이유가 그 상황 하나인데 그 상황에서만 깨졌다.
    ★손으로 지키지 않는다. tools/bump.py 의 shell_gap() 이 페이지와 이 목록을 맞대 보고
      빠진 것이 있으면 **아무것도 안 고치고 멈춘다.** */
-const V = 554;   // assets-sha:997c32dd05ce
+const V = 555;   // assets-sha:502926763118
 const CACHE = `trip-shell-v${V}`;
 
 const SHELL = [
@@ -39,33 +39,33 @@ const SHELL = [
   '/chongqing.html',
   '/guangzhou',
   '/guangzhou.html',
-  '/css/app.css?v=554',
+  '/css/app.css?v=555',
   '/css/maplibre-gl-5.24.0.css',
   '/js/vendor/supabase-js-2.111.0.js',
   '/js/vendor/maplibre-gl-csp-5.24.0.js',
   '/js/vendor/maplibre-gl-csp-worker-5.24.0.js',
-  '/js/supabase-config.js?v=554',
-  '/js/map-config.js?v=554',
-  '/js/money.js?v=554',
-  '/js/more.js?v=554',
-  '/js/themore.js?v=554',
-  '/js/chongqing.js?v=554',
-  '/js/guangzhou.js?v=554',
-  '/js/util.js?v=554',
-  '/js/worldmap.js?v=554',
-  '/js/geo.js?v=554',
-  '/js/gmaps.js?v=554',
-  '/js/db.js?v=554',
-  '/js/fx.js?v=554',
-  '/js/outbox.js?v=554',
-  '/js/plan.js?v=554',
-  '/js/map.js?v=554',
-  '/js/crew.js?v=554',
-  '/js/cost.js?v=554',
-  '/js/app.js?v=554',
-  '/fonts/ibm-plex-mono-400.woff2?v=554',
-  '/fonts/ibm-plex-mono-500.woff2?v=554',
-  '/fonts/ibm-plex-mono-600.woff2?v=554',
+  '/js/supabase-config.js?v=555',
+  '/js/map-config.js?v=555',
+  '/js/money.js?v=555',
+  '/js/more.js?v=555',
+  '/js/themore.js?v=555',
+  '/js/chongqing.js?v=555',
+  '/js/guangzhou.js?v=555',
+  '/js/util.js?v=555',
+  '/js/worldmap.js?v=555',
+  '/js/geo.js?v=555',
+  '/js/gmaps.js?v=555',
+  '/js/db.js?v=555',
+  '/js/fx.js?v=555',
+  '/js/outbox.js?v=555',
+  '/js/plan.js?v=555',
+  '/js/map.js?v=555',
+  '/js/crew.js?v=555',
+  '/js/cost.js?v=555',
+  '/js/app.js?v=555',
+  '/fonts/ibm-plex-mono-400.woff2?v=555',
+  '/fonts/ibm-plex-mono-500.woff2?v=555',
+  '/fonts/ibm-plex-mono-600.woff2?v=555',
 ];
 
 self.addEventListener('install', e => {
