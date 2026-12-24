@@ -573,7 +573,6 @@
       if (s === stuck) return;
       stuck = s;
       mapsec.classList.toggle('stuck', stuck);
-      keepSize();
       if (!stuck) { clearNow(); cur = null; }
     }, { rootMargin: '-' + NAVH + 'px 0px 0px 0px' }).observe(sent);
   }
@@ -582,20 +581,6 @@
     [].forEach.call(document.querySelectorAll('.pin.now,.dot.now'), function (e) {
       e.classList.remove('now');
     });
-  }
-
-  /* 글이 접히고 지도가 납작해지는 0.3초 동안 지도는 제 크기가 바뀐 줄 모른다.
-     그 사이 내내 다시 재 줘야 타일이 늘어나거나 잘리지 않는다. */
-  var sizing = false;
-  function keepSize() {
-    if (sizing) return;
-    sizing = true;
-    var end = performance.now() + 360;
-    (function spin() {
-      map.resize();
-      if (performance.now() < end) requestAnimationFrame(spin);
-      else sizing = false;
-    })();
   }
 
   /* ★따라갈 자리의 목록. 한 끼에 후보가 여럿인 항목은 **끼니 전체가 아니라

@@ -3,7 +3,7 @@
 <link rel="apple-touch-icon" href="/icons/gz-180.png">
 <link rel="icon" sizes="192x192" href="/icons/gz-192.png">
 <link rel="stylesheet" href="/css/maplibre-gl-5.24.0.css">
-<link rel="stylesheet" href="/css/webfonts.css?v=616">
+<link rel="stylesheet" href="/css/webfonts.css?v=617">
 <style>
 /* ═══════════════════════════════════════════════════════════════════
    花城 — 광저우는 꽃의 도시고 그 시화가 목면(木棉)이다.
@@ -119,7 +119,7 @@ nav label{flex:none;min-height:44px;display:inline-flex;align-items:center;
 nav label:hover{color:var(--ink)}
 /* 아래 한 줄은 어느 탭이 무엇을 숨기는지를 정하는 **기능**이다 —
    색만 위의 --red 를 따라간다. */
-#t-prep:checked~nav [for=t-prep]{color:#fff;background:var(--red);border-color:var(--red)}#t-prep:checked~main #d25,#t-prep:checked~main #d26,#t-prep:checked~main #d27,#t-prep:checked~main #d28,#t-prep:checked~main #mapsec,#t-prep:checked~main #food,#t-prep:checked~main #tips{display:none}#t-d25:checked~nav [for=t-d25]{color:#fff;background:var(--red);border-color:var(--red)}#t-d25:checked~main #prep,#t-d25:checked~main #d26,#t-d25:checked~main #d27,#t-d25:checked~main #d28,#t-d25:checked~main #food,#t-d25:checked~main #tips,#t-d25:checked~main #info{display:none}#t-d26:checked~nav [for=t-d26]{color:#fff;background:var(--red);border-color:var(--red)}#t-d26:checked~main #prep,#t-d26:checked~main #d25,#t-d26:checked~main #d27,#t-d26:checked~main #d28,#t-d26:checked~main #food,#t-d26:checked~main #tips,#t-d26:checked~main #info{display:none}#t-d27:checked~nav [for=t-d27]{color:#fff;background:var(--red);border-color:var(--red)}#t-d27:checked~main #prep,#t-d27:checked~main #d25,#t-d27:checked~main #d26,#t-d27:checked~main #d28,#t-d27:checked~main #food,#t-d27:checked~main #tips,#t-d27:checked~main #info{display:none}#t-d28:checked~nav [for=t-d28]{color:#fff;background:var(--red);border-color:var(--red)}#t-d28:checked~main #prep,#t-d28:checked~main #d25,#t-d28:checked~main #d26,#t-d28:checked~main #d27,#t-d28:checked~main #food,#t-d28:checked~main #tips,#t-d28:checked~main #info{display:none}#t-tips:checked~nav [for=t-tips]{color:#fff;background:var(--red);border-color:var(--red)}#t-tips:checked~main #prep,#t-tips:checked~main #d25,#t-tips:checked~main #d26,#t-tips:checked~main #d27,#t-tips:checked~main #d28,#t-tips:checked~main #mapsec,#t-tips:checked~main #food,#t-tips:checked~main #info{display:none}#t-all:checked~nav [for=t-all]{color:#fff;background:var(--red);border-color:var(--red)}
+#t-prep:checked~nav [for=t-prep]{color:#fff;background:var(--red);border-color:var(--red)}#t-prep:checked~main #d25,#t-prep:checked~main #d26,#t-prep:checked~main #d27,#t-prep:checked~main #d28,#t-prep:checked~main #mapsec,#t-prep:checked~main #maphead,#t-prep:checked~main #mapfoot,#t-prep:checked~main #food,#t-prep:checked~main #tips{display:none}#t-d25:checked~nav [for=t-d25]{color:#fff;background:var(--red);border-color:var(--red)}#t-d25:checked~main #prep,#t-d25:checked~main #d26,#t-d25:checked~main #d27,#t-d25:checked~main #d28,#t-d25:checked~main #food,#t-d25:checked~main #tips,#t-d25:checked~main #info{display:none}#t-d26:checked~nav [for=t-d26]{color:#fff;background:var(--red);border-color:var(--red)}#t-d26:checked~main #prep,#t-d26:checked~main #d25,#t-d26:checked~main #d27,#t-d26:checked~main #d28,#t-d26:checked~main #food,#t-d26:checked~main #tips,#t-d26:checked~main #info{display:none}#t-d27:checked~nav [for=t-d27]{color:#fff;background:var(--red);border-color:var(--red)}#t-d27:checked~main #prep,#t-d27:checked~main #d25,#t-d27:checked~main #d26,#t-d27:checked~main #d28,#t-d27:checked~main #food,#t-d27:checked~main #tips,#t-d27:checked~main #info{display:none}#t-d28:checked~nav [for=t-d28]{color:#fff;background:var(--red);border-color:var(--red)}#t-d28:checked~main #prep,#t-d28:checked~main #d25,#t-d28:checked~main #d26,#t-d28:checked~main #d27,#t-d28:checked~main #food,#t-d28:checked~main #tips,#t-d28:checked~main #info{display:none}#t-tips:checked~nav [for=t-tips]{color:#fff;background:var(--red);border-color:var(--red)}#t-tips:checked~main #prep,#t-tips:checked~main #d25,#t-tips:checked~main #d26,#t-tips:checked~main #d27,#t-tips:checked~main #d28,#t-tips:checked~main #mapsec,#t-tips:checked~main #maphead,#t-tips:checked~main #mapfoot,#t-tips:checked~main #food,#t-tips:checked~main #info{display:none}#t-all:checked~nav [for=t-all]{color:#fff;background:var(--red);border-color:var(--red)}
 main{padding:22px 0 44px}
 section{margin:0 0 20px}
 
@@ -310,34 +310,24 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 .mapnote{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--sub)}
 .mapnote i{display:inline-block;width:11px;height:11px;border-radius:50%;
   background:light-dark(#9A6410,#F0B45E);border:2px solid var(--card);vertical-align:-1px;margin-right:3px}
-@media (max-width:640px){#map{height:420px}
-/* ★글을 내리면 지도가 날짜 탭 밑에 붙어 따라온다. 붙어 있는 동안은 16:9 로
-   납작해지고 제목·버튼·설명은 접힌다 — 그때 필요한 건 지도뿐이고, 글을 읽을
-   자리를 남겨야 하기 때문이다. 어느 곳을 읽고 있는지에 따라 지도도 따라
-   움직인다(js/guangzhou.js). 데스크톱에서는 16:9 가 너무 커져 높이를 고정한다. */
+@media (max-width:640px){
+/* ★★지도는 **크기가 변하지 않는다**. 전에는 글을 내리면 420px 에서 16:9 로
+   납작해지게 했는데, 그 순간 지도가 차지하던 자리가 줄어 **아래 글이 통째로
+   위로 올라왔다**. 경계에서 붙었다 떨어졌다 할 때마다 글이 오르내려 손가락
+   밑에서 화면이 덜덜 떨렸다(2026-12-24 실기에서 두 번 지적).
+   처음부터 16:9 로 박아 두고, 올리면 날짜 탭 밑에 **그 크기 그대로** 붙는다.
+   자리가 변하지 않으니 글도 움직이지 않고, 지도에게 크기가 바뀌었다고
+   알려 줄 일도 없다 — 떨림의 두 뿌리가 같이 사라진다.
+   그래서 제목·날짜 단추는 지도 **앞**(#maphead), 설명은 **뒤**(#mapfoot)로
+   따로 냈다. 지도만 붙어야 하는데 한 상자에 있으면 같이 붙기 때문이다. */
+#map{height:calc(100vw*.5625)}
 #mapsec{position:sticky;top:var(--navh,66px);z-index:2}
-/* ★붙고 떨어지는 걸 **움직임으로** 보여 준다. 툭 바뀌면 글을 읽던 자리를
-   잃는다. 높이가 줄고 여백이 닫히고 설명이 접히는 게 한 박자에 같이 일어나야
-   '지도가 따라 올라와 자리를 잡았다' 로 읽힌다.
-   aspect-ratio 는 사이에 낀 값이 없어 움직이지 않는다 — 높이를 직접 센다. */
-#map{transition:height .3s cubic-bezier(.33,0,.2,1)}
-#mapsec>.in{transition:padding .3s cubic-bezier(.33,0,.2,1)}
-#mapsec .card{transition:border-radius .3s,padding .3s,margin-top .3s}
-#mapsec .sh,#mapsec .mapbar,#mapsec .box,#mapsec .mapnote{overflow:hidden;max-height:340px;
-  transition:max-height .3s cubic-bezier(.33,0,.2,1),opacity .26s,margin .3s}
-#mapsec.stuck>.in{padding:0}
-#mapsec.stuck .card{margin-top:0!important;border-radius:0;border-left:0;border-right:0;padding:0}
-#mapsec.stuck .sh,#mapsec.stuck .mapbar,#mapsec.stuck .box,#mapsec.stuck .mapnote{
-  max-height:0;opacity:0;margin-top:0;margin-bottom:0;pointer-events:none}
-#mapsec.stuck #map{height:calc(100vw*.5625)}
-@media(min-width:720px){#mapsec.stuck #map{height:300px}}
-@media(prefers-reduced-motion:reduce){
-  #map,#mapsec>.in,#mapsec .card,
-  #mapsec .sh,#mapsec .mapbar,#mapsec .box,#mapsec .mapnote{transition:none}
-}
+#maphead{margin-top:14px}
 /* 지금 읽고 있는 곳 — 번호 핀은 테두리, 먹을 곳 점은 노란 후광 */
 .pin.now{box-shadow:0 0 0 3px var(--card),0 2px 10px rgba(0,0,0,.45)}
 .dot.now{box-shadow:0 0 0 5px var(--glow),0 1px 6px rgba(0,0,0,.4)}}
+@media(min-width:720px){#mapsec{position:sticky;top:var(--navh,66px);z-index:2}
+  #map{height:320px;max-width:880px;margin:0 auto}}
 
 /* 먹을 곳 ─ 번호 없는 작은 점. 동선의 한 칸이 아니라 '고르는 곳' 이라 작다.
    ★MapLibre 는 마커를 position:absolute 로 띄운다 — 여기서 relative 로 덮으면
@@ -426,7 +416,7 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 <div class="legend"><span class="tg see">볼 것</span><span class="tg eat">먹을 것</span><span class="tg op">선택</span><span class="fee free">무료</span><span class="fee paid">10위안</span><span class="z">中文</span> <span class="lgt">먹을 곳은 일정마다 근처 후보를 모아 뒀어요. 체크해서 고르세요. 노란 중문명을 누르면 복사돼요 — 디디에 붙여넣으세요. 옆의 <b>고덕</b> 단추는 고덕 앱을 그 자리에 바로 엽니다.</span></div>
 </div>
 </section>
-<section id="mapsec"><div class="in"><div class="card" style="margin-top:14px">
+<section id="maphead"><div class="in">
 <h2 class="sh">동선 지도 <small style="font-size:13px;color:var(--sub);font-weight:400">핀을 누르면 시간 · 메모 · 고덕 열기</small></h2>
 <div class="mapbar">
   <button data-day="all" class="on">전체</button>
@@ -436,11 +426,12 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
   <button data-day="mon" style="--c:#1f8a5b"><i></i>28 월</button>
   <button data-day="wide">공항 포함</button>
 </div>
-<div id="map"></div>
+</div></section>
+<section id="mapsec"><div id="map"></div></section>
+<section id="mapfoot"><div class="in">
 <p class="box">핀과 일정의 <b>고덕</b> 단추 — 고덕 앱이 그 자리에 바로 섭니다.</p>
 <div class="mapnote"><span><i></i>노란 점은 <b>먹을 곳</b>. 날짜와 상관없이 늘 떠 있어요.</span><span>지도에 없는 가게는 그 <b>거리</b>에 찍었어요 — 현장에서 고덕으로 한 번 더 보세요. cOFfee StandarD(新村路16号)만 길 자체가 없어 못 찍었어요.</span></div>
-</div>
-</div></div></section>
+</div></section>
 <section id="prep"><div class="in"><div class="card"><h2 class="sh">출발 전 체크리스트</h2><ul class="todo"><li><label><input type="checkbox"><span><b>숙소 4박 예약</b> <em class="must">필수</em><br><small>24일 체크인 · 28일 체크아웃. 베이징루·하이주광장 근처 추천, 새벽 1~2시 도착 메모</small></span></label></li><li><label><input type="checkbox"><span><b>귀국편 CZ339 결제</b> <em class="must">필수</em><br><small>트립닷컴, 일시불</small></span></label></li><li><label><input type="checkbox"><span><b>알리페이 · 위챗 카드 등록과 실명 인증</b> <em class="must">필수</em><br><small>한국에서 미리. 디디는 알리페이 안에서 호출</small></span></label></li><li><label><input type="checkbox"><span><b>중국 입국신고서 온라인 작성</b> <em class="must">필수</em><br><small>공항에서 QR 작성은 오래 걸려요</small></span></label></li><li><label><input type="checkbox"><span><b>eSIM · 로밍</b> <em class="must">필수</em><br><small>고덕지도, 디디, 따중뎬핑 설치</small></span></label></li><li><label><input type="checkbox"><span><b>빙성핀웨이 하이인 본점 26일 18:45</b> <em class="book">예약</em><br><small>020-3428-6911</small></span></label></li><li><label><input type="checkbox"><span><b>쓰지 중정 라운지 27일 18:15</b> <em class="book">예약</em><br><small>타워 쪽 창가 · 최소 주문 금액 문의 · 020-8883-3366</small></span></label></li><li><label><input type="checkbox"><span><b>난웨왕박물원 26일</b> <em class="book">예약</em><br><small>위챗 南越王博物院 실명 예약, 또는 현장에서 여권</small></span></label></li><li><label><input type="checkbox"><span><b>The Raw 카페</b> <em class="opt">선택</em><br><small>위챗 예약, 갈 때만</small></span></label></li><li><label><input type="checkbox"><span><b>겉옷 · 우산</b> <em class="must">필수</em><br><small>26일 최저 4도, 25일 비</small></span></label></li></ul></div></div></section>
 <section class="day" id="d25"><div class="in">
 <header class="dh"><div><p class="dl">DAY · 25 금</p><h2>12/25 금 · 서관 옛거리와 강변 노을</h2><p class="ds">디디로 서쪽 구시가에 가서 걷고, 밤에는 숙소 근처 대불사와 베이징루</p></div>
@@ -482,6 +473,6 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=616"></script>
-<script src="/js/guangzhou.js?v=616"></script>
+<script src="/js/map-config.js?v=617"></script>
+<script src="/js/guangzhou.js?v=617"></script>
 </body></html>
