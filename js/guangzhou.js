@@ -463,12 +463,7 @@
     DAYS.forEach(function (d) {
       var on = (day === 'all' || day === 'wide' || day === d);
       markers[d].forEach(function (m) { m.getElement().style.display = on ? '' : 'none'; });
-      /* ★ '전체' 와 '공항 포함' 에서는 먹을 곳 점을 숨긴다. 네 날의 후보 32개가
-         한꺼번에 깔리면 번호 핀을 덮고 선이 읽히지 않는다 — 그 화면은 '어느 날
-         어디를 도는가' 를 보는 자리지 '무엇을 먹는가' 를 고르는 자리가 아니다.
-         날짜를 고르면 그 날 점만 다시 뜬다. */
-      var oneDay = (day !== 'all' && day !== 'wide');
-      eats[d].forEach(function (m) { m.getElement().style.display = (on && oneDay) ? '' : 'none'; });
+      eats[d].forEach(function (m) { m.getElement().style.display = on ? '' : 'none'; });
       if (map.getLayer('r-' + d)) map.setLayoutProperty('r-' + d, 'visibility', on ? 'visible' : 'none');
     });
     /* ★ 먹을 곳 점도 담는다. 핀만으로 맞추면 멀리 있는 후보 하나가 늘 화면
@@ -481,7 +476,7 @@
     }
     var pts = [];
     if (day === 'wide') DAYS.forEach(function (d) { P[d].forEach(function (p) { pts.push(p.ll); }); });
-    else if (day === 'all') DAYS.forEach(function (d) { pts = pts.concat(lineOf(d)); });
+    else if (day === 'all') DAYS.forEach(function (d) { pts = pts.concat(lineOf(d), eatPts(d)); });
     else pts = (lineOf(day).length ? lineOf(day) : P[day].map(function (p) { return p.ll; }))
       .concat(eatPts(day));
     var b = new maplibregl.LngLatBounds();
