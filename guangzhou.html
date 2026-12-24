@@ -3,7 +3,7 @@
 <link rel="apple-touch-icon" href="/icons/gz-180.png">
 <link rel="icon" sizes="192x192" href="/icons/gz-192.png">
 <link rel="stylesheet" href="/css/maplibre-gl-5.24.0.css">
-<link rel="stylesheet" href="/css/webfonts.css?v=630">
+<link rel="stylesheet" href="/css/webfonts.css?v=631">
 <style>
 /* ═══════════════════════════════════════════════════════════════════
    花城 — 광저우는 꽃의 도시고 그 시화가 목면(木棉)이다.
@@ -303,6 +303,13 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
   display:flex;align-items:center;justify-content:center;border:2px solid light-dark(#fff,#1A1512);
   box-shadow:0 1px 5px rgba(0,0,0,.3);cursor:pointer}
 .pin.opt{opacity:.8;border-style:dashed}
+/* ★공항·숙소 핀은 글자 대신 모양이 들어안다 — 글의 타임라인과 같은
+   비행기·침대다. 원 안에 들어가므로 타임라인보다 작게, 흔들림 없이 따로 재다. */
+.pin.air::before,.pin.stay::before{content:"";display:block;background:currentColor}
+.pin.air::before{width:15px;height:15px;
+  -webkit-mask:var(--plane) center/contain no-repeat;mask:var(--plane) center/contain no-repeat}
+.pin.stay::before{width:17px;height:17px;
+  -webkit-mask:var(--bed) center/contain no-repeat;mask:var(--bed) center/contain no-repeat}
 .maplibregl-popup{max-width:min(272px,76vw)!important}
 .maplibregl-popup-content{background:var(--card);color:var(--ink);border:1px solid var(--line);
   border-radius:11px;padding:11px 32px 12px 13px;font:14px/1.55 var(--sans);
@@ -484,6 +491,6 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=630"></script>
-<script src="/js/guangzhou.js?v=630"></script>
+<script src="/js/map-config.js?v=631"></script>
+<script src="/js/guangzhou.js?v=631"></script>
 </body></html>

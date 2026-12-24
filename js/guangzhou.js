@@ -448,10 +448,13 @@
   DAYS.forEach(function (d) {
     markers[d] = P[d].map(function (p) {
       var el = document.createElement('div');
-      el.className = 'pin' + (p.opt ? ' opt' : '');
+      /* 공항과 숙소는 번호가 아니다 — 글의 타임라인과 똑같이 비행기·침대
+         모양으로 세운다. 글자 대신 CSS 가 그린다(guangzhou.html 의 .pin.air/.stay). */
+      var mark = p.n === '\u2708' ? ' air' : (p.n === '\uc219' ? ' stay' : '');
+      el.className = 'pin' + (p.opt ? ' opt' : '') + mark;
       el.style.background = C[d];
       el.style.color = PINK;
-      el.textContent = p.n;
+      if (!mark) el.textContent = p.n;
       var mine = EATPIN[d][p.ll.join()];
       var html = '<b>' + (p.t ? p.t + ' · ' : '') + p.name + '</b><br>' + p.cn
         + '<br><a href="#" class="amap" data-zh="' + p.zh + '">고덕으로 열기 →</a>'
