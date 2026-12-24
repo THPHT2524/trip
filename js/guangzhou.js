@@ -561,7 +561,10 @@
 
   if (mapsec && 'IntersectionObserver' in window) {
     var sent = document.createElement('div');
-    sent.style.cssText = 'height:1px;margin-bottom:-1px';
+    /* ★표식에 높이를 준 것은 **붙는 지점과 떨어지는 지점을 벌리려는** 것이다.
+       1px 이면 경계에서 손가락이 조금만 흔들려도 붙었다 떨어졌다 하며 지도가
+       펄럭였다. 40px 이면 그만큼 되올라가야 떨어진다. 자리는 안 차지한다. */
+    sent.style.cssText = 'height:40px;margin-bottom:-40px';
     mapsec.parentNode.insertBefore(sent, mapsec);
     new IntersectionObserver(function (e) {
       /* 표식이 **위로** 사라졌을 때만 붙는다. 아래로 벗어난 건 글을 한참
@@ -641,13 +644,18 @@
     tick = true;
     requestAnimationFrame(function () {
       tick = false;
-      /* 지도 바로 아래가 '지금 읽는 자리' 다. 거기에 가장 가까운 항목을 고른다. */
-      var line = mapsec.getBoundingClientRect().bottom + 56;
+      /* ★'지금 읽는 자리' 는 **지도 아래로 남은 칸의 한가운데** 다. 처음엔 지도
+         바로 밑을 기준으로 삼았는데, 그러면 항목이 화면 **맨 밑에 고개를 내미는
+         순간** 포커스가 넘어가 버린다 — 아직 읽지도 않은 곳으로 지도가 날아간다.
+         그리고 항목의 **윗변이 아니라 한가운데**를 잰다. 글이 긴 항목은 윗변이
+         지나가고도 한참 화면에 남아 있기 때문이다. */
+      var mb = mapsec.getBoundingClientRect().bottom;
+      var line = mb + (innerHeight - mb) / 2;
       var best = null, bd = 1e9;
       [].forEach.call(document.querySelectorAll('.day .it'), function (li) {
         var r = li.getBoundingClientRect();
         if (!r.height) return;            // 숨어 있는 날짜는 높이가 0 이다
-        var dd = Math.abs(r.top - line);
+        var dd = Math.abs(r.top + r.height / 2 - line);
         if (dd < bd) { bd = dd; best = li; }
       });
       if (!best || best === cur) return;
