@@ -111,11 +111,14 @@ footer{color:var(--sub);font-size:13px;padding:0 0 40px}
 .mapbar button:focus-visible{outline:2px solid var(--c,var(--ink));outline-offset:2px}
 .pin{width:27px;height:27px;border-radius:50%;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid light-dark(#fff,#17132a);box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:pointer}
 .pin.opt{opacity:.8;border-style:dashed}
-.maplibregl-popup-content{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:14px/1.55 inherit;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.maplibregl-popup-content{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 32px 12px 13px;font:14px/1.55 inherit;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .maplibregl-popup-content b{display:block;margin-bottom:3px;font-size:14.5px}
 .maplibregl-popup-content .amap{display:inline-block;margin-top:7px;color:var(--red);font-weight:700;text-decoration:none}
 .maplibregl-popup-tip{border-top-color:var(--card)!important;border-bottom-color:var(--card)!important}
-.maplibregl-popup-close-button{color:var(--sub);font-size:19px;padding:2px 7px}
+/* 닫기 단추가 제목 끝 글자를 덮었다 — 쪽지 오른쪽에 그만큼 자리를 비우고,
+   단추는 모서리로 올려 붙인다. */
+.maplibregl-popup-close-button{top:1px;right:1px;color:var(--sub);font-size:19px;line-height:1;width:28px;height:28px;border-radius:8px}
+.maplibregl-popup-close-button:hover{background:transparent;color:var(--ink)}
 .mapnote{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--sub)}
 @media (max-width:640px){#map{height:420px}}
 
@@ -231,6 +234,6 @@ footer{color:var(--sub);font-size:13px;padding:0 0 40px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=555"></script>
-<script src="/js/guangzhou.js?v=555"></script>
+<script src="/js/map-config.js?v=556"></script>
+<script src="/js/guangzhou.js?v=556"></script>
 </body></html>
