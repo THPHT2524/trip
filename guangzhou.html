@@ -155,6 +155,10 @@ footer{color:var(--sub);font-size:13px;padding:0 0 40px}
 .dot{position:relative;width:13px;height:13px;border-radius:50%;border:2px solid light-dark(#fff,#17132a);box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer}
 .dot::after{content:'';position:absolute;inset:-16px;border-radius:50%}
 .mapnote i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sub);border:2px solid var(--card);vertical-align:-1px;margin-right:3px}
+
+/* 쪽지 안의 먹을 곳 — 번호 핀과 같은 자리면 그 핀의 쪽지에 붙는다 */
+.maplibregl-popup-content hr{border:0;border-top:1px solid var(--line);margin:9px 0 7px}
+.maplibregl-popup-content .eat{display:inline-block;font-size:12px;font-weight:700;color:var(--amber);margin-right:3px}
 </style>
 </head><body>
 <input class="r" type="radio" name="tab" id="t-all" aria-label="전체" checked><input class="r" type="radio" name="tab" id="t-prep" aria-label="준비"><input class="r" type="radio" name="tab" id="t-d25" aria-label="25 금"><input class="r" type="radio" name="tab" id="t-d26" aria-label="26 토"><input class="r" type="radio" name="tab" id="t-d27" aria-label="27 일"><input class="r" type="radio" name="tab" id="t-d28" aria-label="28 월"><input class="r" type="radio" name="tab" id="t-tips" aria-label="팁">
@@ -211,7 +215,7 @@ footer{color:var(--sub);font-size:13px;padding:0 0 40px}
 </div>
 <div id="map"></div>
 <p class="box">핀의 <b>고덕으로 열기</b>, 일정 글의 <b>고덕</b> 단추 — 둘 다 고덕 앱을 그 자리에 바로 세웁니다. 앱이 없으면 웹으로 떨어져요.</p>
-<div class="mapnote"><span><i></i>작은 점은 <b>먹을 곳 후보</b>예요 — 고르는 곳이라 동선 선에는 넣지 않았어요. 27곳 중 14곳만 찍혔는데, 나머지는 지도에 가게가 없거나 이름으로 찾으면 같은 체인의 <b>다른 지점</b>이 잡혀서 뺐어요.</span><span>다탕 자오궁차오와 OneM은 건물이 아직 지도에 없어 바로 옆(차오난신제 · 모뎨사역)에 찍었어요. 핀을 누르면 어디를 찍었는지 나와요 — 현장에선 고덕으로 한 번 더 확인하세요.</span></div>
+<div class="mapnote"><span><i></i>작은 점은 <b>먹을 곳 후보</b>예요 — 고르는 곳이라 동선 선에는 넣지 않았어요. 27곳 중 26곳이 찍혔어요 — 가게가 지도에 없으면 <b>그 가게의 거리</b>에 찍고 어느 길인지 적어 뒀어요. 번호 핀과 같은 자리면 그 핀을 누르면 같이 나와요.</span><span>다탕 자오궁차오와 OneM은 건물이 아직 지도에 없어 바로 옆(차오난신제 · 모뎨사역)에 찍었어요. 핀을 누르면 어디를 찍었는지 나와요 — 현장에선 고덕으로 한 번 더 확인하세요.</span></div>
 </div>
 </div></section>
 <section id="prep"><div class="in"><div class="card"><h2 class="sh">출발 전 체크리스트</h2><ul class="todo"><li><label><input type="checkbox"><span><b>숙소 4박 예약</b> <em class="must">필수</em><br><small>24일 체크인 · 28일 체크아웃. 베이징루·하이주광장 근처 추천, 새벽 1~2시 도착 메모</small></span></label></li><li><label><input type="checkbox"><span><b>귀국편 CZ339 결제</b> <em class="must">필수</em><br><small>트립닷컴, 일시불</small></span></label></li><li><label><input type="checkbox"><span><b>알리페이 · 위챗 카드 등록과 실명 인증</b> <em class="must">필수</em><br><small>한국에서 미리. 디디는 알리페이 안에서 호출</small></span></label></li><li><label><input type="checkbox"><span><b>중국 입국신고서 온라인 작성</b> <em class="must">필수</em><br><small>공항에서 QR 작성은 오래 걸려요</small></span></label></li><li><label><input type="checkbox"><span><b>eSIM · 로밍</b> <em class="must">필수</em><br><small>고덕지도, 디디, 따중뎬핑 설치</small></span></label></li><li><label><input type="checkbox"><span><b>빙성핀웨이 하이인 본점 26일 18:45</b> <em class="book">예약</em><br><small>020-3428-6911</small></span></label></li><li><label><input type="checkbox"><span><b>쓰지 중정 라운지 27일 18:15</b> <em class="book">예약</em><br><small>타워 쪽 창가 · 최소 주문 금액 문의 · 020-8883-3366</small></span></label></li><li><label><input type="checkbox"><span><b>난웨왕박물원 26일</b> <em class="book">예약</em><br><small>위챗 南越王博物院 실명 예약, 또는 현장에서 여권</small></span></label></li><li><label><input type="checkbox"><span><b>The Raw 카페</b> <em class="opt">선택</em><br><small>위챗 예약, 갈 때만</small></span></label></li><li><label><input type="checkbox"><span><b>겉옷 · 우산</b> <em class="must">필수</em><br><small>26일 최저 4도, 25일 비</small></span></label></li></ul></div></div></section>
@@ -241,6 +245,6 @@ footer{color:var(--sub);font-size:13px;padding:0 0 40px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=558"></script>
-<script src="/js/guangzhou.js?v=558"></script>
+<script src="/js/map-config.js?v=559"></script>
+<script src="/js/guangzhou.js?v=559"></script>
 </body></html>
