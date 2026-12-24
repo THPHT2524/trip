@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>花城 광저우 3박 4일 (2026.12.24 ~ 12.28)</title>
 <link rel="stylesheet" href="/css/maplibre-gl-5.24.0.css">
-<link rel="stylesheet" href="/css/webfonts.css?v=597">
+<link rel="stylesheet" href="/css/webfonts.css?v=598">
 <style>
 /* ═══════════════════════════════════════════════════════════════════
    花城 — 광저우는 꽃의 도시고 그 시화가 목면(木棉)이다.
@@ -157,8 +157,15 @@ section{margin:0 0 20px}
   letter-spacing:-.025em;margin-top:3px;text-wrap:balance}
 .bd h3 small{font-family:var(--sans);font-size:12.5px;color:var(--dim);font-weight:400;
   letter-spacing:0;margin-left:3px}
-.hj{font-family:var(--han);font-weight:400;color:var(--dim);font-size:13.5px;letter-spacing:.04em}
+/* ★이름·중문·독음·보조설명이 한 줄에 엉켜 세 조각이 접혔다 — 중문 줄은 제목
+   아래로 내려 제 줄을 준다. 이름이 먼저 읽히고 중문이 그 밑을 받친다. */
+.hj{display:block;font-family:var(--han);font-weight:400;color:var(--dim);
+  font-size:13px;letter-spacing:.04em;margin-top:2px;line-height:1.45}
+.bd h3{overflow-wrap:anywhere}
 .bd p{color:var(--sub);font-size:14.5px;margin-top:7px;max-width:38em}
+/* ★굵은 글이 한 문단에 넷씩 들어가면 본문이 얼룩진다. 무게는 한 단만 올리고
+   색으로 올린다 — 굵기는 눈에 띄는 비용이 크다. */
+.bd p b{font-weight:500;color:var(--ink)}
 
 /* 꼬리표 — 둥글게, 그리고 한글이므로 등폭을 걸지 않는다 */
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
@@ -415,6 +422,6 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=597"></script>
-<script src="/js/guangzhou.js?v=597"></script>
+<script src="/js/map-config.js?v=598"></script>
+<script src="/js/guangzhou.js?v=598"></script>
 </body></html>
