@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>花城 광저우 3박 4일 (2026.12.24 ~ 12.28)</title>
 <link rel="stylesheet" href="/css/maplibre-gl-5.24.0.css">
-<link rel="stylesheet" href="/css/webfonts.css?v=603">
+<link rel="stylesheet" href="/css/webfonts.css?v=604">
 <style>
 /* ═══════════════════════════════════════════════════════════════════
    花城 — 광저우는 꽃의 도시고 그 시화가 목면(木棉)이다.
@@ -50,6 +50,11 @@
   --mid:light-dark(#B25C38,#2C1F28);
   --near:light-dark(#6B3220,#140E14);
   --river:light-dark(#E09B74,#3A2430);
+  /* ★머리의 글자는 --near 를 썼었다. 그건 일러스트의 **가장 가까운 건물** 색이라
+     어두워야 맞는데, 밤에는 어두운 하늘 위에 거의 검은 글자가 앉아 한 글자도
+     안 읽혔다(2026-12-24 아이폰 실기). 두 역할을 떼어 놓는다 —
+     낮에는 짙은 갈색, 밤에는 불 켜진 살구빛. */
+  --heroink:light-dark(#5E2B1B,#FFE4D6);
   --lit:light-dark(#FFF4DC,#FFD79E);
   --sun:light-dark(#FFEBCB,#FFC98A);
   /* 글꼴 */
@@ -87,16 +92,16 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}a{color:inherit}
 .hero .date{order:3}
 .hero .chips{order:4}
 .hero .kick{font-family:var(--han);font-weight:600;font-size:15px;
-  letter-spacing:.26em;color:var(--near);opacity:.72;margin-top:9px}
+  letter-spacing:.26em;color:var(--heroink);opacity:.76;margin-top:9px}
 .hero h1{font-family:var(--serif);font-weight:700;
   font-size:clamp(36px,8.4vw,58px);line-height:1.06;letter-spacing:-.035em;
-  margin-top:10px;text-wrap:balance;color:var(--near)}
+  margin-top:10px;text-wrap:balance;color:var(--heroink)}
 .hero h1 span{color:light-dark(#A32A12,#FF9271)}
-.hero .date{margin-top:12px;font-weight:500;font-size:16px;color:var(--near);opacity:.85}
+.hero .date{margin-top:12px;font-weight:500;font-size:16px;color:var(--heroink);opacity:.88}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.chips span{background:color-mix(in srgb,var(--card) 76%,transparent);
-  border:1px solid color-mix(in srgb,var(--near) 16%,transparent);
-  padding:6px 13px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--near)}
+.chips span{background:light-dark(color-mix(in srgb,#fff 72%,transparent),color-mix(in srgb,#FFE4D6 13%,transparent));
+  border:1px solid color-mix(in srgb,var(--heroink) 22%,transparent);
+  padding:6px 13px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--heroink)}
 .hero svg{display:block;width:100%;height:clamp(220px,40vh,360px);margin-top:10px}
 
 /* ── 날짜 줄 ─────────────────────────────────────────────────────── */
@@ -438,6 +443,6 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=603"></script>
-<script src="/js/guangzhou.js?v=603"></script>
+<script src="/js/map-config.js?v=604"></script>
+<script src="/js/guangzhou.js?v=604"></script>
 </body></html>
