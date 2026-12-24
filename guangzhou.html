@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>花城 광저우 3박 4일 (2026.12.24 ~ 12.28)</title>
 <link rel="stylesheet" href="/css/maplibre-gl-5.24.0.css">
-<link rel="stylesheet" href="/css/webfonts.css?v=599">
+<link rel="stylesheet" href="/css/webfonts.css?v=600">
 <style>
 /* ═══════════════════════════════════════════════════════════════════
    花城 — 광저우는 꽃의 도시고 그 시화가 목면(木棉)이다.
@@ -71,8 +71,17 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}a{color:inherit}
    일러스트는 손으로 그린 자산이라 그대로 둔다 — 위의 색 변수만 꽃빛으로
    갈아 끼웠다. 같은 path 가 다른 저녁을 그린다. */
 .hero{background:linear-gradient(175deg,var(--sky1),var(--sky2) 80%);padding-top:clamp(30px,6vw,58px)}
-.hero .kick{font-family:var(--han);font-weight:600;font-size:13px;
-  letter-spacing:.3em;color:var(--near);opacity:.78}
+/* ★'FLOWER CITY · 花城' 를 제목 **위**에 작게 눕히면 그건 눈썹표(eyebrow)다 —
+   어느 페이지에나 붙는 장식이라 제목의 힘을 깎는다. 제목 아래로 내려
+   별명 줄로 세운다: 광저우를 화성이라 부른다는 건 장식이 아니라 사실이고,
+   이 문서의 세계가 거기서 나왔다. */
+.hero .in{display:flex;flex-direction:column}
+.hero h1{order:1}
+.hero .kick{order:2}
+.hero .date{order:3}
+.hero .chips{order:4}
+.hero .kick{font-family:var(--han);font-weight:600;font-size:15px;
+  letter-spacing:.26em;color:var(--near);opacity:.72;margin-top:9px}
 .hero h1{font-family:var(--serif);font-weight:700;
   font-size:clamp(36px,8.4vw,58px);line-height:1.06;letter-spacing:-.035em;
   margin-top:10px;text-wrap:balance;color:var(--near)}
@@ -102,7 +111,7 @@ section{margin:0 0 20px}
 
 /* ── 상자 ────────────────────────────────────────────────────────── */
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.sh{font-family:var(--serif);font-weight:700;font-size:22px;letter-spacing:-.02em;margin-bottom:14px}
+.sh{font-family:var(--serif);font-weight:700;font-size:24px;letter-spacing:-.02em;margin-bottom:14px}
 .fl{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .fl div{border:1px solid var(--line);border-radius:11px;padding:14px;background:var(--soft)}
 .fl small{color:var(--dim);font-size:12.5px;letter-spacing:.02em}
@@ -160,7 +169,7 @@ section{margin:0 0 20px}
 /* ★이름·중문·독음·보조설명이 한 줄에 엉켜 접혔다. 셋을 각자 덩어리로 세우면
    자리가 되는 만큼 한 줄에 서고 모자라면 통째로 내려간다 — 낱말 중간에서
    끊기지 않는다. (block 으로 내렸더니 '외관·광장' 이 셋째 줄에 혼자 섰다.) */
-.bd h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 8px;overflow-wrap:anywhere}
+.bd h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 8px;overflow-wrap:anywhere;font-size:20.5px}
 .hj{font-family:var(--han);font-weight:400;color:var(--dim);
   font-size:13px;letter-spacing:.04em;line-height:1.5}
 .bd p{color:var(--sub);font-size:14.5px;margin-top:7px;max-width:38em}
@@ -423,6 +432,6 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=599"></script>
-<script src="/js/guangzhou.js?v=599"></script>
+<script src="/js/map-config.js?v=600"></script>
+<script src="/js/guangzhou.js?v=600"></script>
 </body></html>
