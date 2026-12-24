@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>花城 광저우 3박 4일 (2026.12.24 ~ 12.28)</title>
 <link rel="stylesheet" href="/css/maplibre-gl-5.24.0.css">
-<link rel="stylesheet" href="/css/webfonts.css?v=598">
+<link rel="stylesheet" href="/css/webfonts.css?v=599">
 <style>
 /* ═══════════════════════════════════════════════════════════════════
    花城 — 광저우는 꽃의 도시고 그 시화가 목면(木棉)이다.
@@ -155,13 +155,14 @@ section{margin:0 0 20px}
   width:27px;height:27px;left:-2px;top:9px;filter:drop-shadow(0 1px 4px color-mix(in srgb,var(--red) 45%,transparent))}
 .bd h3{font-family:var(--serif);font-weight:700;font-size:19.5px;line-height:1.3;
   letter-spacing:-.025em;margin-top:3px;text-wrap:balance}
-.bd h3 small{font-family:var(--sans);font-size:12.5px;color:var(--dim);font-weight:400;
-  letter-spacing:0;margin-left:3px}
-/* ★이름·중문·독음·보조설명이 한 줄에 엉켜 세 조각이 접혔다 — 중문 줄은 제목
-   아래로 내려 제 줄을 준다. 이름이 먼저 읽히고 중문이 그 밑을 받친다. */
-.hj{display:block;font-family:var(--han);font-weight:400;color:var(--dim);
-  font-size:13px;letter-spacing:.04em;margin-top:2px;line-height:1.45}
-.bd h3{overflow-wrap:anywhere}
+.bd h3 small{font-family:var(--sans);font-size:12.5px;color:var(--sub);font-weight:400;
+  letter-spacing:0;line-height:1.5}
+/* ★이름·중문·독음·보조설명이 한 줄에 엉켜 접혔다. 셋을 각자 덩어리로 세우면
+   자리가 되는 만큼 한 줄에 서고 모자라면 통째로 내려간다 — 낱말 중간에서
+   끊기지 않는다. (block 으로 내렸더니 '외관·광장' 이 셋째 줄에 혼자 섰다.) */
+.bd h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 8px;overflow-wrap:anywhere}
+.hj{font-family:var(--han);font-weight:400;color:var(--dim);
+  font-size:13px;letter-spacing:.04em;line-height:1.5}
 .bd p{color:var(--sub);font-size:14.5px;margin-top:7px;max-width:38em}
 /* ★굵은 글이 한 문단에 넷씩 들어가면 본문이 얼룩진다. 무게는 한 단만 올리고
    색으로 올린다 — 굵기는 눈에 띄는 비용이 크다. */
@@ -422,6 +423,6 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=598"></script>
-<script src="/js/guangzhou.js?v=598"></script>
+<script src="/js/map-config.js?v=599"></script>
+<script src="/js/guangzhou.js?v=599"></script>
 </body></html>
