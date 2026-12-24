@@ -510,4 +510,70 @@
     });
   });
   show('all');
+
+  /* ── 글을 따라오는 지도 ──────────────────────────────────────────────
+     날짜 탭 바로 밑에 지도를 붙여 두고, 글을 내리면 **그때 화면에 있는 곳**으로
+     지도를 옮긴다. 지도와 글을 번갈아 보며 위아래로 오가던 걸 없애려는 것이다.
+     붙는 순간을 재는 데 스크롤 위치를 쓰지 않는다 — 탭마다 지도의 높이가 달라
+     기준점이 매번 바뀌기 때문이다. 지도 **앞에 1px 짜리 표식**을 세워 두고 그게
+     탭 밑으로 사라지는지만 본다. */
+  var mapsec = $('mapsec');
+  var SEC2DAY = { d25: 'fri', d26: 'sat', d27: 'sun', d28: 'mon' };
+  var navEl = document.querySelector('nav');
+  var NAVH = navEl ? Math.round(navEl.getBoundingClientRect().height) : 66;
+  var stuck = false, cur = null, tick = false;
+  document.documentElement.style.setProperty('--navh', NAVH + 'px');
+
+  if (mapsec && 'IntersectionObserver' in window) {
+    var sent = document.createElement('div');
+    sent.style.cssText = 'height:1px;margin-bottom:-1px';
+    mapsec.parentNode.insertBefore(sent, mapsec);
+    new IntersectionObserver(function (e) {
+      /* 표식이 **위로** 사라졌을 때만 붙는다. 아래로 벗어난 건 글을 한참
+         올린 것이라 지도는 제자리에 있어야 한다. */
+      var s = !e[0].isIntersecting && e[0].boundingClientRect.top < NAVH;
+      if (s === stuck) return;
+      stuck = s;
+      mapsec.classList.toggle('stuck', stuck);
+      requestAnimationFrame(function () { map.resize(); });
+      if (!stuck) { clearNow(); cur = null; }
+    }, { rootMargin: '-' + NAVH + 'px 0px 0px 0px' }).observe(sent);
+  }
+
+  function clearNow() {
+    var n = document.querySelector('.pin.now');
+    if (n) n.classList.remove('now');
+  }
+
+  function focusOn(li) {
+    var sec = li.closest('.day');
+    var d = sec && SEC2DAY[sec.id];
+    if (!d) return;
+    var n = li.getAttribute('data-n'), i = -1;
+    P[d].forEach(function (p, k) { if (p.n === n) i = k; });
+    if (i < 0) return;
+    clearNow();
+    markers[d][i].getElement().classList.add('now');
+    /* 멀리 잡혀 있으면 조금 당겨 준다. 이미 가까우면 그대로 둔다 —
+       보던 배율을 멋대로 바꾸지 않기 위해서다. */
+    map.easeTo({ center: P[d][i].ll, zoom: Math.max(map.getZoom(), 14.2), duration: 480 });
+  }
+
+  addEventListener('scroll', function () {
+    if (tick || !stuck) return;
+    tick = true;
+    requestAnimationFrame(function () {
+      tick = false;
+      /* 지도 바로 아래가 '지금 읽는 자리' 다. 거기에 가장 가까운 항목을 고른다. */
+      var line = mapsec.getBoundingClientRect().bottom + 56;
+      var best = null, bd = 1e9;
+      [].forEach.call(document.querySelectorAll('.day .it[data-n]'), function (li) {
+        var r = li.getBoundingClientRect();
+        if (!r.height) return;            // 숨어 있는 날짜는 높이가 0 이다
+        var dd = Math.abs(r.top - line);
+        if (dd < bd) { bd = dd; best = li; }
+      });
+      if (best && best !== cur) { cur = best; focusOn(best); }
+    });
+  }, { passive: true });
 })();
