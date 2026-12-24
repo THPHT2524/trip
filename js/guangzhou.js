@@ -351,10 +351,27 @@
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
   /* ★compact 인데도 펼친 채로 뜬다(실측). 접어서 ⓘ 하나만 남긴다 — 누르면 펼쳐진다.
      지우지는 않는다: MapTiler 약관과 OSM(ODbL) 이 요구하는 표시이고, 빼면 키가 막힌다. */
-  map.once('idle', function () {
+  var attOpen = false;
+  function foldAtt() {
     var at = document.querySelector('.maplibregl-ctrl-attrib');
-    if (at) at.classList.remove('maplibregl-compact-show');
-  });
+    if (!at) return;
+    /* MapLibre 는 크기를 다시 잴 때마다 compact-show 를 **도로 붙인다**(실측).
+       그래서 한 번 떼는 걸로는 안 되고, 다시 잰 뒤마다 떼어야 한다.
+       단, 사람이 ⓘ 를 눌러 펼친 것은 건드리지 않는다. */
+    if (!attOpen) at.classList.remove('maplibregl-compact-show');
+    var b = at.querySelector('.maplibregl-ctrl-attrib-button');
+    if (b && !b.dataset.hooked) {
+      b.dataset.hooked = '1';
+      b.addEventListener('click', function () {
+        setTimeout(function () {
+          attOpen = at.classList.contains('maplibregl-compact-show');
+        }, 0);
+      });
+    }
+  }
+  map.on('idle', foldAtt);
+  map.on('resize', foldAtt);
+  map.on('moveend', foldAtt);
   /* ★한 번이라도 그려진 뒤의 error 는 알리지 않는다. 이 쪽지는 '로컬에서 키가
      막혀 지도가 아예 안 뜬다' 를 알리려는 것인데, 배포 주소에서도 타일 한 장이
      늦으면 떠서 **거짓말**을 했다(실측). 지도가 뜬 뒤의 실패는 알릴 일이 아니다. */
