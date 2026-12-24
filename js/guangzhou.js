@@ -466,10 +466,19 @@
       eats[d].forEach(function (m) { m.getElement().style.display = on ? '' : 'none'; });
       if (map.getLayer('r-' + d)) map.setLayoutProperty('r-' + d, 'visibility', on ? 'visible' : 'none');
     });
+    /* ★ 먹을 곳 점도 담는다. 핀만으로 맞추면 멀리 있는 후보 하나가 늘 화면
+       밖에 남는다 — 25일 The Raw, 26일 웬징루, 27일 블루 하이디라오가 그랬다.
+       일정에는 있는데 지도에서 안 보이면 없는 것과 같다. */
+    function eatPts(d) {
+      var a = [];
+      EATDOT[d].forEach(function (g) { a.push(g[0].ll); });
+      return a;
+    }
     var pts = [];
     if (day === 'wide') DAYS.forEach(function (d) { P[d].forEach(function (p) { pts.push(p.ll); }); });
-    else if (day === 'all') DAYS.forEach(function (d) { pts = pts.concat(lineOf(d)); });
-    else pts = lineOf(day).length ? lineOf(day) : P[day].map(function (p) { return p.ll; });
+    else if (day === 'all') DAYS.forEach(function (d) { pts = pts.concat(lineOf(d), eatPts(d)); });
+    else pts = (lineOf(day).length ? lineOf(day) : P[day].map(function (p) { return p.ll; }))
+      .concat(eatPts(day));
     var b = new maplibregl.LngLatBounds();
     pts.forEach(function (ll) { b.extend(ll); });
     /* 핀은 27px 짜리 원이고 좌표는 그 **가운데**다 — 여백이 반지름보다 좁으면
