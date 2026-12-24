@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>花城 광저우 3박 4일 (2026.12.24 ~ 12.28)</title>
 <link rel="stylesheet" href="/css/maplibre-gl-5.24.0.css">
-<link rel="stylesheet" href="/css/webfonts.css?v=609">
+<link rel="stylesheet" href="/css/webfonts.css?v=610">
 <style>
 /* ═══════════════════════════════════════════════════════════════════
    花城 — 광저우는 꽃의 도시고 그 시화가 목면(木棉)이다.
@@ -313,13 +313,28 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
    자리를 남겨야 하기 때문이다. 어느 곳을 읽고 있는지에 따라 지도도 따라
    움직인다(js/guangzhou.js). 데스크톱에서는 16:9 가 너무 커져 높이를 고정한다. */
 #mapsec{position:sticky;top:var(--navh,66px);z-index:2}
+/* ★붙고 떨어지는 걸 **움직임으로** 보여 준다. 툭 바뀌면 글을 읽던 자리를
+   잃는다. 높이가 줄고 여백이 닫히고 설명이 접히는 게 한 박자에 같이 일어나야
+   '지도가 따라 올라와 자리를 잡았다' 로 읽힌다.
+   aspect-ratio 는 사이에 낀 값이 없어 움직이지 않는다 — 높이를 직접 센다. */
+#map{transition:height .3s cubic-bezier(.33,0,.2,1)}
+#mapsec>.in{transition:padding .3s cubic-bezier(.33,0,.2,1)}
+#mapsec .card{transition:border-radius .3s,padding .3s,margin-top .3s}
+#mapsec .sh,#mapsec .mapbar,#mapsec .box,#mapsec .mapnote{overflow:hidden;max-height:340px;
+  transition:max-height .3s cubic-bezier(.33,0,.2,1),opacity .19s,margin .3s}
 #mapsec.stuck>.in{padding:0}
 #mapsec.stuck .card{margin-top:0!important;border-radius:0;border-left:0;border-right:0;padding:0}
-#mapsec.stuck .sh,#mapsec.stuck .mapbar,#mapsec.stuck .box,#mapsec.stuck .mapnote{display:none}
-#mapsec.stuck #map{height:auto;aspect-ratio:16/9}
-@media(min-width:720px){#mapsec.stuck #map{aspect-ratio:auto;height:300px}}
-/* 지금 읽고 있는 곳의 핀 */
-.pin.now{box-shadow:0 0 0 3px var(--card),0 2px 10px rgba(0,0,0,.45)}}
+#mapsec.stuck .sh,#mapsec.stuck .mapbar,#mapsec.stuck .box,#mapsec.stuck .mapnote{
+  max-height:0;opacity:0;margin-top:0;margin-bottom:0;pointer-events:none}
+#mapsec.stuck #map{height:calc(100vw*.5625)}
+@media(min-width:720px){#mapsec.stuck #map{height:300px}}
+@media(prefers-reduced-motion:reduce){
+  #map,#mapsec>.in,#mapsec .card,
+  #mapsec .sh,#mapsec .mapbar,#mapsec .box,#mapsec .mapnote{transition:none}
+}
+/* 지금 읽고 있는 곳 — 번호 핀은 테두리, 먹을 곳 점은 노란 후광 */
+.pin.now{box-shadow:0 0 0 3px var(--card),0 2px 10px rgba(0,0,0,.45)}
+.dot.now{box-shadow:0 0 0 5px color-mix(in srgb,var(--amber) 48%,transparent),0 1px 6px rgba(0,0,0,.4)}}
 
 /* 먹을 곳 ─ 번호 없는 작은 점. 동선의 한 칸이 아니라 '고르는 곳' 이라 작다.
    ★MapLibre 는 마커를 position:absolute 로 띄운다 — 여기서 relative 로 덮으면
@@ -464,6 +479,6 @@ footer{color:var(--dim);font-size:13px;padding:0 0 44px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=609"></script>
-<script src="/js/guangzhou.js?v=609"></script>
+<script src="/js/map-config.js?v=610"></script>
+<script src="/js/guangzhou.js?v=610"></script>
 </body></html>

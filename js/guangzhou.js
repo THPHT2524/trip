@@ -349,6 +349,12 @@
   }
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+  /* ★compact 인데도 펼친 채로 뜬다(실측). 접어서 ⓘ 하나만 남긴다 — 누르면 펼쳐진다.
+     지우지는 않는다: MapTiler 약관과 OSM(ODbL) 이 요구하는 표시이고, 빼면 키가 막힌다. */
+  map.once('idle', function () {
+    var at = document.querySelector('.maplibregl-ctrl-attrib');
+    if (at) at.classList.remove('maplibregl-compact-show');
+  });
   /* ★한 번이라도 그려진 뒤의 error 는 알리지 않는다. 이 쪽지는 '로컬에서 키가
      막혀 지도가 아예 안 뜬다' 를 알리려는 것인데, 배포 주소에서도 타일 한 장이
      늦으면 떠서 **거짓말**을 했다(실측). 지도가 뜬 뒤의 실패는 알릴 일이 아니다. */
@@ -392,6 +398,8 @@
       var el = document.createElement('div');
       el.className = 'dot';
       el.style.background = EATC;
+      /* 글에서 이 점을 되찾는 열쇠. 한 점에 여러 집이 묶여 있을 수 있다. */
+      el.dataset.zh = g.map(function (x) { return x.zh; }).join('|');
       var pop = new maplibregl.Popup({ offset: 11, maxWidth: 'min(272px,76vw)' })
         .setHTML('<b>먹을 곳 ' + (g.length > 1 ? g.length + '곳' : '') + '</b>' + eatHTML(g)
           + '<br><a href="#" class="amap" data-zh="' + p.zh + '">고덕으로 열기 →</a>');
@@ -539,14 +547,56 @@
       if (s === stuck) return;
       stuck = s;
       mapsec.classList.toggle('stuck', stuck);
-      requestAnimationFrame(function () { map.resize(); });
+      keepSize();
       if (!stuck) { clearNow(); cur = null; }
     }, { rootMargin: '-' + NAVH + 'px 0px 0px 0px' }).observe(sent);
   }
 
   function clearNow() {
-    var n = document.querySelector('.pin.now');
-    if (n) n.classList.remove('now');
+    [].forEach.call(document.querySelectorAll('.pin.now,.dot.now'), function (e) {
+      e.classList.remove('now');
+    });
+  }
+
+  /* 글이 접히고 지도가 납작해지는 0.3초 동안 지도는 제 크기가 바뀐 줄 모른다.
+     그 사이 내내 다시 재 줘야 타일이 늘어나거나 잘리지 않는다. */
+  var sizing = false;
+  function keepSize() {
+    if (sizing) return;
+    sizing = true;
+    var end = performance.now() + 360;
+    (function spin() {
+      map.resize();
+      if (performance.now() < end) requestAnimationFrame(spin);
+      else sizing = false;
+    })();
+  }
+
+  /* ★먹을 곳은 번호가 없다. 날짜에 매이지 않는 점이라 그렇다. 대신 그 항목이
+     들고 있는 **중문 이름**으로 점을 되찾는다. 한 끼에 후보가 여럿이면
+     그 점들이 다 들어오도록 범위를 잡는다 — 하나만 고르면 나머지가 화면
+     밖으로 나가 '여기 말고 저기도 있다' 가 안 보인다. */
+  function focusEat(li) {
+    var lls = [], keys = {};
+    [].forEach.call(li.querySelectorAll('.zh .z'), function (z) {
+      var t = z.textContent, ll = BYZH[t];
+      if (ll) { lls.push(ll); keys[t] = 1; }
+    });
+    if (!lls.length) return;
+    clearNow();
+    [].forEach.call(document.querySelectorAll('.dot'), function (el) {
+      var zz = (el.dataset.zh || '').split('|');
+      for (var i = 0; i < zz.length; i++) {
+        if (keys[zz[i]]) { el.classList.add('now'); return; }
+      }
+    });
+    if (lls.length === 1) {
+      map.easeTo({ center: lls[0], zoom: Math.max(map.getZoom(), 14.2), duration: 480 });
+      return;
+    }
+    var b = new maplibregl.LngLatBounds(lls[0], lls[0]);
+    lls.forEach(function (l) { b.extend(l); });
+    map.fitBounds(b, { padding: 56, maxZoom: 15.2, duration: 480 });
   }
 
   function focusOn(li) {
@@ -571,13 +621,16 @@
       /* 지도 바로 아래가 '지금 읽는 자리' 다. 거기에 가장 가까운 항목을 고른다. */
       var line = mapsec.getBoundingClientRect().bottom + 56;
       var best = null, bd = 1e9;
-      [].forEach.call(document.querySelectorAll('.day .it[data-n]'), function (li) {
+      [].forEach.call(document.querySelectorAll('.day .it'), function (li) {
         var r = li.getBoundingClientRect();
         if (!r.height) return;            // 숨어 있는 날짜는 높이가 0 이다
         var dd = Math.abs(r.top - line);
         if (dd < bd) { bd = dd; best = li; }
       });
-      if (best && best !== cur) { cur = best; focusOn(best); }
+      if (!best || best === cur) return;
+      cur = best;
+      if (best.hasAttribute('data-n')) focusOn(best);
+      else focusEat(best);
     });
   }, { passive: true });
 })();
