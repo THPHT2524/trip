@@ -681,4 +681,42 @@
     if (now - lastPick > 450) { lastPick = now; pick(); }
     else dbT = setTimeout(function () { lastPick = performance.now(); pick(); }, 130);
   }, { passive: true });
+
+  /* ── 새 판 집어오기 ───────────────────────────────────────────────────
+     ★홈 화면에 더한 앱이 **옛 화면을 되살리는** 일이 세 번 반복됐다. 앱을
+       완전히 닫았다 열어도 그랬다. 문서에는 no-cache 를 걸어 두었으니
+       브라우저 설정의 문제가 아니라, 중간 어딘가(엣지 캐시, iOS 가 홈 화면
+       앱에 따로 주는 저장소)가 옛 응답을 들고 있는 것으로 보인다.
+     ★그래서 **캐시를 아예 비켜서** 묻는다. 주소 끝에 시각을 붙이면 어느
+       캐시에도 같은 항목이 없어 반드시 서버까지 간다. 받아 온 글에서
+       guangzhou.js 의 판 번호만 꺼내 내 것과 견준다.
+     ★다르면 **판을 붙인 주소로 갈아탄다.** 그 주소 역시 캐시에 없는 URL 이라
+       문서도 새로 받는다. location.replace 라 뒤로 가기에 남지 않는다.
+     ★같은 판으로 두 번 갈아타지 않는다 — 서버가 새 판을 알려 주는데도 계속
+       옛 글이 오는 상황이면 되돌이에 빠지기 때문이다.
+     문서 하나는 29KB 다. 같은 판이면 아무 일도 일어나지 않는다. */
+  var MYV = (function () {
+    var s = document.querySelector('script[src*="guangzhou.js"]');
+    var m = s && s.getAttribute('src').match(/v=(\d+)/);
+    return m ? m[1] : null;
+  })();
+
+  function checkNew() {
+    if (!MYV) return;
+    fetch(location.pathname + '?_=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (t) {
+        if (!t) return;
+        var m = t.match(/guangzhou\.js\?v=(\d+)/);
+        if (!m || m[1] === MYV) return;
+        if (sessionStorage.getItem('gzv') === m[1]) return;
+        try { sessionStorage.setItem('gzv', m[1]); } catch (e) {}
+        location.replace(location.pathname + '?v=' + m[1]);
+      })
+      .catch(function () {});
+  }
+  checkNew();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') checkNew();
+  });
 })();
