@@ -229,8 +229,47 @@
       { n: '✈', t: '13:00', name: '바이윈공항 T2 → 17:30 CZ339', cn: '广州白云国际机场T2航站楼 · 수속 마감 16:45', ll: AIR, zh: '广州白云国际机场T2航站楼', far: 1 },
     ],
   };
+
+  /* ── 먹을 곳 ──────────────────────────────────────────────────────────
+     ★번호 없는 **작은 점**이다. 일정의 '고르는 곳' 이라 동선의 한 칸이 아니다 —
+       그래서 선에도, 화면 맞춤에도 넣지 않는다. 번호 핀 옆에 조용히 붙어
+       '이 근처에 이런 게 있다' 만 말한다.
+     ⚠ **27곳 중 14곳만 찍었다.** 나머지는 OSM 에 가게가 없거나(宝华面店 ·
+       民记煲仔饭 · 丽的面家 · 点都德 · 同仁四季), 이름으로 찾으면 **같은 체인의
+       다른 지점**이 잡혔다 — 陶陶居 는 第十甫路 본점이 아닌 곳이 4.1km 밖에,
+       大鸽饭 은 8.3km 밖에, 兰芳园 은 6.7km 밖에, 炳胜 은 하이인 본점이 아닌
+       톈허점이 5.6km 밖에 떴다. 그 일정의 자리에서 걸어갈 거리를 넘는 것은
+       전부 버렸다 — 틀린 자리에 선 점은 없는 점보다 나쁘다.
+     ★같은 자리에 둘이면 점 하나에 묶었다(정자광장 안의 둘, 쓰지호텔의 둘, 같은
+       거리의 둘). 포개 놓으면 위의 것만 눌리기 때문이다. */
+  var E = {
+    fri: [
+      { t: '11:00', slot: '점심 후보', ll: [113.23072, 23.124], who: '판시주자 (泮溪酒家) · 리즈완 옆 정원 딤섬 노포', zh: '泮溪酒家' },
+      { t: '', slot: '간식 후보', ll: [113.23757, 23.11615], who: '난신 (南信) · 우유 푸딩 솽피나이 원조', zh: '南信牛奶甜品专家' },
+      { t: '', slot: '간식 후보', ll: [113.23624, 23.11656], who: '순지빙스 (顺记冰室) · 코코넛 아이스크림', zh: '顺记冰室宝华路' },
+      { t: '', slot: '간식 후보', ll: [113.23082, 23.10548], who: '진리먼 KING LOMO (金粒门) · 완샹청 지하 1층', zh: '金粒门' },
+      { t: '', slot: '카페 후보', ll: [113.19046, 23.06969], who: 'The Raw 카페 · 화성 협곡 콘셉트 · 완샹청에서 디디 15분', zh: '荔湾区海龙路4号天嘉E区3栋3层' },
+      { t: '19:30', slot: '저녁 후보', ll: [113.26875, 23.12522], who: '다양 (达扬) · 중탕 보양탕', zh: '达扬原味炖品' },
+      { t: '', slot: '야식 후보', ll: [113.26992, 23.12541], who: '인지창펀 (银记肠粉) · 소고기 창펀', zh: '银记肠粉惠福东路' },
+    ],
+    sat: [
+      /* 웬징루는 **거리** 좌표다 — 한인타운 한 블록이라 가게가 아니라 그 거리에 찍는다 */
+      { t: '12:50', slot: '점심 후보', ll: [113.24809, 23.17495], who: '웬징루 한식당 · 양꼬치집 (远景路) · 핀은 그 거리다', zh: '远景路' },
+    ],
+    sun: [
+      { t: '12:30', slot: '점심 후보', ll: [113.3216, 23.13464], who: '차오파 (潮发) · 페이다추 (费大厨) — 둘 다 정자광장 안', zh: '正佳广场' },
+      { t: '18:15', slot: '저녁 · 2차', ll: [113.31797, 23.12043], who: '쓰지 70층 중정 라운지 · 톈바 99층 — 같은 호텔', zh: '广州四季酒店' },
+    ],
+    mon: [
+      { t: '11:30', slot: '점심 후보', ll: [113.26992, 23.12541], who: '인지창펀 (银记肠粉) · 공항 가기 전 가볍게', zh: '银记肠粉惠福东路' },
+    ],
+  };
+
   var DAYS = ['fri', 'sat', 'sun', 'mon'];
-  DAYS.forEach(function (d) { P[d].forEach(function (p) { if (p.zh) BYZH[p.zh] = p.ll; }); });
+  DAYS.forEach(function (d) {
+    P[d].forEach(function (p) { if (p.zh) BYZH[p.zh] = p.ll; });
+    E[d].forEach(function (p) { if (p.zh && !BYZH[p.zh]) BYZH[p.zh] = p.ll; });
+  });
 
   if (!$('map')) return;
   var note = function (msg) { $('map').innerHTML = '<div style="padding:20px;color:var(--sub)">' + msg + '</div>'; };
@@ -270,6 +309,24 @@
 
   /* ── 핀 ──────────────────────────────────────────────────────────────
      팝업 안에 '고덕으로 열기' 를 둔다 — 지도를 보다가 바로 길찾기로 넘어가는 자리다. */
+  var eats = {};
+  DAYS.forEach(function (d) {
+    eats[d] = E[d].map(function (p) {
+      var el = document.createElement('div');
+      el.className = 'dot';
+      el.style.background = C[d];
+      var head = (p.t ? p.t + ' · ' : '') + p.slot;
+      var pop = new maplibregl.Popup({ offset: 11, maxWidth: 'min(272px,76vw)' })
+        .setHTML('<b>' + head + '</b>' + p.who
+          + '<br><a href="#" class="amap" data-zh="' + p.zh + '">고덕으로 열기 →</a>');
+      el.addEventListener('click', function () {
+        map.easeTo({ center: p.ll, offset: [0, 72], duration: 320 });
+      });
+      return new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat(p.ll).setPopup(pop).addTo(map);
+    });
+  });
+
   var markers = {};
   DAYS.forEach(function (d) {
     markers[d] = P[d].map(function (p) {
@@ -336,6 +393,7 @@
     DAYS.forEach(function (d) {
       var on = (day === 'all' || day === 'wide' || day === d);
       markers[d].forEach(function (m) { m.getElement().style.display = on ? '' : 'none'; });
+      eats[d].forEach(function (m) { m.getElement().style.display = on ? '' : 'none'; });
       if (map.getLayer('r-' + d)) map.setLayoutProperty('r-' + d, 'visibility', on ? 'visible' : 'none');
     });
     var pts = [];
