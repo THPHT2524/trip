@@ -556,7 +556,7 @@
   var SEC2DAY = { d25: 'fri', d26: 'sat', d27: 'sun', d28: 'mon' };
   var navEl = document.querySelector('nav');
   var NAVH = navEl ? Math.round(navEl.getBoundingClientRect().height) : 66;
-  var stuck = false, cur = null, tick = false;
+  var stuck = false, cur = null;
   document.documentElement.style.setProperty('--navh', NAVH + 'px');
 
   if (mapsec && 'IntersectionObserver' in window) {
@@ -654,29 +654,38 @@
     map.easeTo({ center: P[d][i].ll, zoom: Math.max(map.getZoom(), 14.2), duration: 480 });
   }
 
-  addEventListener('scroll', function () {
-    if (tick || !stuck) return;
-    tick = true;
-    requestAnimationFrame(function () {
-      tick = false;
-      /* ★'지금 읽는 자리' 는 **지도 아래로 남은 칸의 한가운데** 다. 처음엔 지도
-         바로 밑을 기준으로 삼았는데, 그러면 항목이 화면 **맨 밑에 고개를 내미는
-         순간** 포커스가 넘어가 버린다 — 아직 읽지도 않은 곳으로 지도가 날아간다.
-         그리고 항목의 **윗변이 아니라 한가운데**를 잰다. 글이 긴 항목은 윗변이
-         지나가고도 한참 화면에 남아 있기 때문이다. */
-      var mb = mapsec.getBoundingClientRect().bottom;
-      var line = mb + (innerHeight - mb) / 2;
-      var best = null, bd = 1e9;
-      spots().forEach(function (li) {
-        var r = li.getBoundingClientRect();
-        if (!r.height) return;            // 숨어 있는 날짜는 높이가 0 이다
-        var dd = Math.abs(r.top + r.height / 2 - line);
-        if (dd < bd) { bd = dd; best = li; }
-      });
-      if (!best || best === cur) return;
-      cur = best;
-      if (best.hasAttribute('data-n')) focusOn(best);
-      else focusEat(best);
+  function pick() {
+    /* ★'지금 읽는 자리' 는 **지도 아래로 남은 칸의 한가운데** 다. 처음엔 지도
+       바로 밑을 기준으로 삼았는데, 그러면 항목이 화면 **맨 밑에 고개를 내미는
+       순간** 포커스가 넘어가 버린다 — 아직 읽지도 않은 곳으로 지도가 날아간다.
+       그리고 항목의 **윗변이 아니라 한가운데**를 잰다. 글이 긴 항목은 윗변이
+       지나가고도 한참 화면에 남아 있기 때문이다. */
+    var mb = mapsec.getBoundingClientRect().bottom;
+    var line = mb + (innerHeight - mb) / 2;
+    var best = null, bd = 1e9;
+    spots().forEach(function (li) {
+      var r = li.getBoundingClientRect();
+      if (!r.height) return;            // 숨어 있는 날짜는 높이가 0 이다
+      var dd = Math.abs(r.top + r.height / 2 - line);
+      if (dd < bd) { bd = dd; best = li; }
     });
+    if (!best || best === cur) return;
+    cur = best;
+    if (best.hasAttribute('data-n')) focusOn(best);
+    else focusEat(best);
+  }
+
+  /* ★★스크롤하는 **매 프레임마다** 이걸 돌렸더니 지도가 덜덜 떨렸다. 자리가
+     여든 곳이라 프레임마다 여든 번 위치를 재느라 메인 스레드가 막혔고, 자리가
+     바뀔 때마다 새 easeTo 가 들어와 지도가 쉴 새 없이 다시 겨눴다.
+     손이 움직이는 동안에는 가만히 두고, **멈추면 그때 한 번** 간다.
+     계속 밀고 있을 때를 위해 0.45초에 한 번은 따라가되, 그 이상은 하지 않는다. */
+  var dbT = 0, lastPick = 0;
+  addEventListener('scroll', function () {
+    if (!stuck) return;
+    clearTimeout(dbT);
+    var now = performance.now();
+    if (now - lastPick > 450) { lastPick = now; pick(); }
+    else dbT = setTimeout(function () { lastPick = performance.now(); pick(); }, 130);
   }, { passive: true });
 })();
