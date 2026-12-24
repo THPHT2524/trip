@@ -164,6 +164,10 @@
     ? { fri: '#ff8a5c', sat: '#cf90e4', sun: '#4cc5f0', mon: '#6fd4a2' }
     : { fri: '#e8542f', sat: '#9b4f96', sun: '#0d8ab5', mon: '#1f8a5b' };
   var PINK = DARK ? '#17132a' : '#fff';     // 핀 글자 — 바탕색의 반대쪽
+  /* 먹을 곳 점은 날짜에 매이지 않는다. 네 날 어느 색과도 겹치지 않는 한 가지
+     색으로, 어느 날을 보고 있든 늘 같은 자리에 떠 있다 — '오늘 가는 곳' 이
+     아니라 '근처에 오면 들를 만한 곳' 이라는 뜻이다. */
+  var EATC = DARK ? '#e8c468' : '#b8860b';
   var AIR = [113.30181, 23.39824];            // 바이윈공항 T2
   var P = {
     fri: [
@@ -383,7 +387,7 @@
       var p = g[0];
       var el = document.createElement('div');
       el.className = 'dot';
-      el.style.background = C[d];
+      el.style.background = EATC;
       var pop = new maplibregl.Popup({ offset: 11, maxWidth: 'min(272px,76vw)' })
         .setHTML('<b>먹을 곳 ' + (g.length > 1 ? g.length + '곳' : '') + '</b>' + eatHTML(g)
           + '<br><a href="#" class="amap" data-zh="' + p.zh + '">고덕으로 열기 →</a>');
@@ -463,22 +467,13 @@
     DAYS.forEach(function (d) {
       var on = (day === 'all' || day === 'wide' || day === d);
       markers[d].forEach(function (m) { m.getElement().style.display = on ? '' : 'none'; });
-      eats[d].forEach(function (m) { m.getElement().style.display = on ? '' : 'none'; });
+      eats[d].forEach(function (m) { m.getElement().style.display = ''; });
       if (map.getLayer('r-' + d)) map.setLayoutProperty('r-' + d, 'visibility', on ? 'visible' : 'none');
     });
-    /* ★ 먹을 곳 점도 담는다. 핀만으로 맞추면 멀리 있는 후보 하나가 늘 화면
-       밖에 남는다 — 25일 The Raw, 26일 웬징루, 27일 블루 하이디라오가 그랬다.
-       일정에는 있는데 지도에서 안 보이면 없는 것과 같다. */
-    function eatPts(d) {
-      var a = [];
-      EATDOT[d].forEach(function (g) { a.push(g[0].ll); });
-      return a;
-    }
     var pts = [];
     if (day === 'wide') DAYS.forEach(function (d) { P[d].forEach(function (p) { pts.push(p.ll); }); });
-    else if (day === 'all') DAYS.forEach(function (d) { pts = pts.concat(lineOf(d), eatPts(d)); });
-    else pts = (lineOf(day).length ? lineOf(day) : P[day].map(function (p) { return p.ll; }))
-      .concat(eatPts(day));
+    else if (day === 'all') DAYS.forEach(function (d) { pts = pts.concat(lineOf(d)); });
+    else pts = lineOf(day).length ? lineOf(day) : P[day].map(function (p) { return p.ll; });
     var b = new maplibregl.LngLatBounds();
     pts.forEach(function (ll) { b.extend(ll); });
     /* 핀은 27px 짜리 원이고 좌표는 그 **가운데**다 — 여백이 반지름보다 좁으면
