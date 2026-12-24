@@ -131,6 +131,13 @@ footer{color:var(--sub);font-size:13px;padding:0 0 40px}
 .zh a::before{content:'';width:13px;height:13px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E") center/contain no-repeat}
 .zh a:active{border-color:var(--red);color:var(--red)}
 .zh a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* ★범례는 flex 라 **글 안의 <b> 가 제 아이템으로 떨어져 나간다** — '고덕' 한
+   낱말이 칩처럼 혼자 서 버렸다. 설명문을 한 덩어리로 묶어 제 줄을 준다. */
+.legend .lgt{flex:1 1 100%;line-height:1.55}
+/* 범례의 中文 은 '이런 게 중문명' 이라는 **견본**이라 누르는 것이 아니다 —
+   일정 글의 칩만 44px 로 키우고, 여기서는 원래 크기로 둔다. */
+.legend .z{min-height:0;padding:3px 10px;cursor:default}
 </style>  <link rel="stylesheet" href="/css/maplibre-gl-5.24.0.css">
 </head><body>
 <input class="r" type="radio" name="tab" id="t-all" aria-label="전체" checked><input class="r" type="radio" name="tab" id="t-prep" aria-label="준비"><input class="r" type="radio" name="tab" id="t-d25" aria-label="25 금"><input class="r" type="radio" name="tab" id="t-d26" aria-label="26 토"><input class="r" type="radio" name="tab" id="t-d27" aria-label="27 일"><input class="r" type="radio" name="tab" id="t-d28" aria-label="28 월"><input class="r" type="radio" name="tab" id="t-tips" aria-label="팁">
@@ -173,7 +180,7 @@ footer{color:var(--sub);font-size:13px;padding:0 0 40px}
 <h2 class="sh">날씨 <small style="font-size:13px;color:var(--sub)">12/23 예보 기준</small></h2>
 <div class="wxg"><div><b>9~15℃</b>25 금<br>약한 비 · 강풍</div><div><b>4~11℃</b>26 토<br>가장 추움</div><div><b>5~13℃</b>27 일<br>맑음</div><div><b>5~17℃</b>28 월<br>바람 약함</div></div>
 <p class="box">경량패딩에 겉옷까지. 25일은 우산. 일몰은 17:48쯤이에요.</p>
-<div class="legend"><span class="tg see">볼 것</span><span class="tg eat">먹을 것</span><span class="tg op">선택</span><span class="fee free">무료</span><span class="fee paid">10위안</span><span class="z">中文</span> 먹을 곳은 일정마다 근처 후보를 모아 뒀어요. 체크해서 고르세요. 노란 중문명을 누르면 복사돼요 — 디디에 붙여넣으세요. 옆의 <b>고덕</b>은 앱을 그 자리에 바로 엽니다</div>
+<div class="legend"><span class="tg see">볼 것</span><span class="tg eat">먹을 것</span><span class="tg op">선택</span><span class="fee free">무료</span><span class="fee paid">10위안</span><span class="z">中文</span> <span class="lgt">먹을 곳은 일정마다 근처 후보를 모아 뒀어요. 체크해서 고르세요. 노란 중문명을 누르면 복사돼요 — 디디에 붙여넣으세요. 옆의 <b>고덕</b> 단추는 고덕 앱을 그 자리에 바로 엽니다.</span></div>
 </div>
 <div class="card" style="margin-top:14px">
 <h2 class="sh">동선 지도 <small style="font-size:13px;color:var(--sub);font-weight:400">핀을 누르면 시간 · 메모 · 고덕 열기</small></h2>
@@ -217,6 +224,6 @@ footer{color:var(--sub);font-size:13px;padding:0 0 40px}
 </main>
 <footer><div class="in">2026년 12월 23일에 확인한 정보예요. 입장료·운영시간은 공식 공지와 2026년 자료 기준이고, "엇갈림"은 출처끼리 다른 곳이에요. 디디 시간은 거리로 잡은 예상치예요.</div></footer>
 <script src="/js/vendor/maplibre-gl-csp-5.24.0.js"></script>
-<script src="/js/map-config.js?v=553"></script>
-<script src="/js/guangzhou.js?v=553"></script>
+<script src="/js/map-config.js?v=554"></script>
+<script src="/js/guangzhou.js?v=554"></script>
 </body></html>

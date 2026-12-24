@@ -134,11 +134,11 @@
   }
   document.addEventListener('click', function (e) {
     var z = e.target.closest && e.target.closest('.z');
-    if (z) copyZh(z);
+    if (z && !z.closest('.legend')) copyZh(z);   // 범례의 견본은 누르는 것이 아니다
   });
   /* 눌러서 쓰는 것이면 키보드로도 닿아야 한다 — 마크업 70여 곳을 베껴 고치지 않고
      여기서 한 번에 입힌다(충칭에서 쓴 방법과 같다). */
-  [].forEach.call(document.querySelectorAll('.z'), function (z) {
+  [].forEach.call(document.querySelectorAll('.zh .z, .opts .z'), function (z) {
     z.setAttribute('role', 'button');
     z.setAttribute('tabindex', '0');
     z.setAttribute('title', '눌러서 복사');
