@@ -27,7 +27,7 @@
 
 @font-face {
   font-family: 'Plex Mono';
-  src: url('../fonts/ibm-plex-mono-400.woff2?v=680') format('woff2');
+  src: url('../fonts/ibm-plex-mono-400.woff2?v=681') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap;
   unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153,
     U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309,
@@ -37,7 +37,7 @@
 }
 @font-face {
   font-family: 'Plex Mono';
-  src: url('../fonts/ibm-plex-mono-500.woff2?v=680') format('woff2');
+  src: url('../fonts/ibm-plex-mono-500.woff2?v=681') format('woff2');
   font-weight: 500; font-style: normal; font-display: swap;
   unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153,
     U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309,
@@ -47,7 +47,7 @@
 }
 @font-face {
   font-family: 'Plex Mono';
-  src: url('../fonts/ibm-plex-mono-600.woff2?v=680') format('woff2');
+  src: url('../fonts/ibm-plex-mono-600.woff2?v=681') format('woff2');
   font-weight: 600; font-style: normal; font-display: swap;
   unicode-range: U+0000, U+000D, U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153,
     U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309,
@@ -3224,3 +3224,13 @@ html:has(dialog[open]), html:has(dialog[open]) body { overflow: hidden; overscro
 #if-dlg .form .row.btns { flex-wrap: nowrap; }
 #if-dlg .form .row.btns > #if-del { margin-right: auto; }
 #if-dlg .form .row.btns > #if-save { margin-left: auto; }
+
+/* ── 구역 머리 ──────────────────────────────────────────────────────────
+   27일에 못 간 곳이 몰리면서 한 날에 서른 칸 가까이 쌓였다. 시간순으로는
+   읽히지 않아서 **어느 동네인지**로 묶는다. 묶음 사이에만 선이 들어간다. */
+.zone { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 12px; }
+.zone:first-child { margin-top: 4px; }
+.zone b { font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.zone em { font-size: 13px; font-style: normal; color: var(--ink-3); white-space: nowrap;
+           overflow: hidden; text-overflow: ellipsis; }
+.zone::after { content: ""; flex: 1 0 12px; height: 1px; background: var(--line); }
