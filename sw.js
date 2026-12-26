@@ -20,7 +20,7 @@
      통째로 안 뜬다 — 이 서비스워커를 둔 이유가 그 상황 하나인데 그 상황에서만 깨졌다.
    ★손으로 지키지 않는다. tools/bump.py 의 shell_gap() 이 페이지와 이 목록을 맞대 보고
      빠진 것이 있으면 **아무것도 안 고치고 멈춘다.** */
-const V = 690;   // assets-sha:ba6f19cf6073
+const V = 691;   // assets-sha:eec23fb5921b
 const CACHE = `trip-shell-v${V}`;
 
 const SHELL = [
@@ -41,37 +41,37 @@ const SHELL = [
   '/chongqing.html',
   '/guangzhou',
   '/guangzhou.html',
-  '/css/app.css?v=690',
+  '/css/app.css?v=691',
   /* 글꼴 선언만 껍데기에 둔다. woff2 조각 674개는 넣지 않는다 — 브라우저는 화면에
      실제로 뜬 글자가 든 조각만 받고, 받아온 것은 아래 fetch 핸들러가 캐시에 넣는다.
      /fonts 는 immutable 1년이라 한 번 받으면 다시 받지도 않는다. */
-  '/css/webfonts.css?v=690',
+  '/css/webfonts.css?v=691',
   '/css/maplibre-gl-5.24.0.css',
   '/js/vendor/supabase-js-2.111.0.js',
   '/js/vendor/maplibre-gl-csp-5.24.0.js',
   '/js/vendor/maplibre-gl-csp-worker-5.24.0.js',
-  '/js/supabase-config.js?v=690',
-  '/js/map-config.js?v=690',
-  '/js/money.js?v=690',
-  '/js/more.js?v=690',
-  '/js/themore.js?v=690',
-  '/js/chongqing.js?v=690',
-  '/js/guangzhou.js?v=690',
-  '/js/util.js?v=690',
-  '/js/worldmap.js?v=690',
-  '/js/geo.js?v=690',
-  '/js/gmaps.js?v=690',
-  '/js/db.js?v=690',
-  '/js/fx.js?v=690',
-  '/js/outbox.js?v=690',
-  '/js/plan.js?v=690',
-  '/js/map.js?v=690',
-  '/js/crew.js?v=690',
-  '/js/cost.js?v=690',
-  '/js/app.js?v=690',
-  '/fonts/ibm-plex-mono-400.woff2?v=690',
-  '/fonts/ibm-plex-mono-500.woff2?v=690',
-  '/fonts/ibm-plex-mono-600.woff2?v=690',
+  '/js/supabase-config.js?v=691',
+  '/js/map-config.js?v=691',
+  '/js/money.js?v=691',
+  '/js/more.js?v=691',
+  '/js/themore.js?v=691',
+  '/js/chongqing.js?v=691',
+  '/js/guangzhou.js?v=691',
+  '/js/util.js?v=691',
+  '/js/worldmap.js?v=691',
+  '/js/geo.js?v=691',
+  '/js/gmaps.js?v=691',
+  '/js/db.js?v=691',
+  '/js/fx.js?v=691',
+  '/js/outbox.js?v=691',
+  '/js/plan.js?v=691',
+  '/js/map.js?v=691',
+  '/js/crew.js?v=691',
+  '/js/cost.js?v=691',
+  '/js/app.js?v=691',
+  '/fonts/ibm-plex-mono-400.woff2?v=691',
+  '/fonts/ibm-plex-mono-500.woff2?v=691',
+  '/fonts/ibm-plex-mono-600.woff2?v=691',
 ];
 
 self.addEventListener('install', e => {
