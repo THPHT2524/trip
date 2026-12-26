@@ -761,6 +761,58 @@ eq(bare > 0, true, '★여유를 빼면 목표를 넘는 줄이 실제로 생긴
   eq(Outbox.homeGet().trips.length, 2, '  목록은 새것으로 바뀐다');
 
   // ── ───────────────────────────────────────────────────────────────────
+  // ── 광저우 지도 자료 ──────────────────────────────────────────────────
+  /* ★2026-12-26 에 지도가 통째로 안 떴다. P 에 날짜 칸 하나가 빠지면
+     DAYS.forEach 가 undefined 를 읽고 지도 초기화가 거기서 멈춘다 —
+     핀 하나가 아니라 지도 전체가 죽는다. 문법 검사도 위의 테스트들도
+     그걸 못 잡았다(이 파일은 DOM 을 타서 require 할 수 없다). 그래서 글로 읽어 본다.
+     빠진 원인은 들여쓰기였다 — 배열 닫는 '    ],' 가 한 번 8칸이 되자
+     다음 수정이 배열의 끝을 못 찾고 다음 날짜까지 집어삼켰다. */
+  {
+    const fs = require('fs');
+    const gjs = fs.readFileSync(__dirname + '/../js/guangzhou.js', 'utf8');
+    const gh = fs.readFileSync(__dirname + '/../guangzhou.html', 'utf8');
+    const block = (name) => {
+      const i = gjs.indexOf('  var ' + name + ' = {');
+      return gjs.slice(i, gjs.indexOf('\n  };', i));
+    };
+    const DAYS = ['fri', 'sat', 'sun', 'mon'];
+    ['P', 'E'].forEach((name) => {
+      const b = block(name);
+      DAYS.forEach((d) => {
+        eq(b.indexOf('\n    ' + d + ': [') >= 0, true,
+           `★${name} 에 ${d} 칸이 있다 — 하나라도 없으면 지도가 통째로 안 뜬다`);
+      });
+    });
+    eq(/\n {5,}\],/.test(gjs), false,
+       '★배열 닫는 괄호는 전부 4칸이다 — 깊어지면 다음 수정이 배열의 끝을 잘못 찾는다');
+
+    /* ★번호만 봐서는 못 잡는다. 26일 핀이 27일 장소로 통째로 덮였는데도
+       번호가 1~15 로 다시 매겨져 있어 번호 대조는 멀쩡히 통과했다.
+       그러니 **장소 이름**으로 맞춰 본다. */
+    const ID = { fri: 'd25', sat: 'd26', sun: 'd27', mon: 'd28' };
+    const pb = block('P');
+    const strip = (x) => x.replace(/^\(선택\)\s*/, '').replace(/[\s()·]/g, '');
+    DAYS.forEach((d) => {
+      const i = pb.indexOf('\n    ' + d + ': [');
+      const seg = pb.slice(i, pb.indexOf('\n    ],', i));
+      const k = gh.indexOf('id="' + ID[d] + '"');
+      const nx = [25, 26, 27, 28].map((n) => gh.indexOf('id="d' + n + '"')).filter((x) => x > k);
+      const hseg = gh.slice(k, nx.length ? Math.min.apply(null, nx) : gh.length);
+      const rx = /\{ n: '([^']*)',[^}]*?name: '([^']*)'/g;
+      let m;
+      while ((m = rx.exec(seg)) !== null) {
+        const n = m[1];
+        if (n === '숙' || n === '✈') continue;
+        const want = strip(m[2]).slice(0, 3);
+        const cell = hseg.match(new RegExp('data-n="' + n + '"[^>]*>[\\s\\S]*?<h3>([\\s\\S]*?)</h3>'));
+        const got = cell ? strip(cell[1].replace(/<[^>]*>/g, '')) : '(그 번호의 칸이 없다)';
+        eq(got.indexOf(want) >= 0, true,
+           `★${d} ${n}번 핀이 일정의 그 칸과 같은 곳이다 — 핀 '${want}' · 일정 '${got.slice(0, 12)}'`);
+      }
+    });
+  }
+
   console.log(fail
     ? `\nFAIL - ${pass} 통과 / ${fail} 실패`
     : `PASS - ${pass}개 전부 통과`);
