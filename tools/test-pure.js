@@ -803,7 +803,7 @@ eq(bare > 0, true, '★여유를 빼면 목표를 넘는 줄이 실제로 생긴
       let m;
       while ((m = rx.exec(seg)) !== null) {
         const n = m[1];
-        if (n === '숙' || n === '✈') continue;
+        if (!/^\d+$/.test(n)) continue;   /* 번호가 아닌 핀(공항 · 숙소 · 후보)은 칸 대조에서 뺀다 */
         const want = strip(m[2]).slice(0, 3);
         const cell = hseg.match(new RegExp('data-n="' + n + '"[^>]*>[\\s\\S]*?<h3>([\\s\\S]*?)</h3>'));
         const got = cell ? strip(cell[1].replace(/<[^>]*>/g, '')) : '(그 번호의 칸이 없다)';
